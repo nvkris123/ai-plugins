@@ -10,7 +10,7 @@ description: Process a new source into the wiki. Read it, discuss takeaways with
 ## The short version
 
 1. Acquire and read the source.
-2. **Discuss takeaways with the user before writing anything.** Never skip this.
+2. **Discuss takeaways with the user before writing anything.** Never skip this in an interactive session (see step 2 for non-interactive runs).
 3. Read `wiki/index.md` and the adjacent pages.
 4. Write the source page — full or thin.
 5. Ripple updates across every affected page (commonly 5-15 of them).
@@ -63,6 +63,8 @@ Before writing anything, surface the key takeaways in chat as 5-10 bullets, then
 - What deserves its own page versus a mention?
 
 **This is the most important step.** The user's reactions calibrate emphasis, and skipping it is the most common way ingestion goes wrong.
+
+**Non-interactive runs.** When `second-brain:request` calls this procedure, nobody can answer. Skip the discussion, decide the takeaways from the request and the brain's CLAUDE.md, or stop and return `needs_clarification` as that skill says. In step 1, use only what the request supplies (no fetching, no asking to copy). The request skill's JSON block replaces the step 8 report.
 
 ## 3. Read the index and neighbours
 

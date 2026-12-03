@@ -5,6 +5,7 @@
 ## The short version
 
 - Ships four skills — `ingest`, `query`, `lint`, `move` — plus the `wiki-researcher` subagent.
+- `request` is the non-interactive entry point the brain coordinator calls to save or correct a fact; its `check_candidate.py` checks the result.
 - Ships in the [`ai-plugins`](../../README.md) marketplace as `second-brain@ai-plugins`; `skills/` and `agents/` sit at the plugin root.
 - One `skills/` directory serves **both** Claude Code and Codex, via parallel manifests. No mirroring.
 - Brain repos enable it per project, so the skills never leak into unrelated code repos.
@@ -18,6 +19,7 @@
 .codex-plugin/plugin.json         # Codex manifest, same skills/
 skills/{ingest,query,lint,move}/SKILL.md
 skills/move/move-page.py          # relocates a page and rewrites inbound wikilinks
+skills/request/                   # non-interactive write entry (SKILL.md) and its checker (check_candidate.py)
 agents/wiki-researcher.md
 commands/{ingest,query,lint,move}.md
 second-brain-setup-instructions.md  # the prompt that writes a new brain's CLAUDE.md
