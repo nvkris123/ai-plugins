@@ -62,7 +62,7 @@ The prompt carries one JSON block:
 - **`research_summary` is not the speaker's own knowledge:** cite its `sources`, not the speaker.
 - **If `CLAUDE.md` suggests keeping a long statement as a new file under `raw/notes/`,** do so. Never change an existing file under `raw/`.
 - **Correct:** fix the claim on the pages in `prior.cited_paths`, and wherever else it is repeated.
-- **Finish the whole change:** related pages, derived pages, files that `CLAUDE.md` or the page says change together (such as an `.ics` beside a plan), index, and one log entry.
+- **Finish the whole change:** related pages, derived pages, files that change together (such as an `.ics` beside a plan; see below), index, and one log entry. The log claims only what you changed.
 - **The log entry** includes `Via request <job_id>, <speaker name> (<basis>)`.
 
 ## Never delete
@@ -71,15 +71,27 @@ The prompt carries one JSON block:
 - **Replacing a superseded value in place is allowed,** including dropping a cancelled entry from a companion file, with the old one still recorded the way `CLAUDE.md` requires.
 - Never remove `sensitive: true`.
 
+## Files that change together are all or nothing
+
+Files that `CLAUDE.md` or a page says change together (a page and its derived or companion files) are **one group**. **Before editing any of them, check you can change every one that needs it.**
+
+- **If one is in `never_edit`, or too large or intricate to change safely, leave the whole group unchanged.**
+- **If an edit is refused after you changed others,** put those back exactly. If you can't, report `refused`: the server then discards every change.
+
 ## When part of it is out of reach
 
-Use `saved_incomplete`, do the rest, and name what is missing, when:
+| What is left | Result |
+|---|---|
+| Something was saved that stands on its own | `saved_incomplete`, naming what is missing |
+| Nothing stands on its own | `refused`, with no edits. A log or index line alone doesn't count |
 
-- `CLAUDE.md` or the request calls for **an effect outside the brain's files**: a reminder (including one a saved birthday should queue), a calendar service, a message
-- a file that should change is in `never_edit` or refuses the edit
-- a companion file is too large or intricate to change safely
+Out of reach means:
 
-If nothing at all could be saved, don't use `saved_incomplete`: use `refused`.
+- a group you had to leave unchanged
+- a separate file that is in `never_edit` or refuses the edit
+- **an effect outside the brain's files** that `CLAUDE.md` or the request calls for: a reminder (including one a saved birthday should queue), a calendar service, a message
+
+A page that its own process rebuilds (one `CLAUDE.md` says never to edit by hand) is not part of any group.
 
 ## Result
 
