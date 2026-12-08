@@ -1,12 +1,12 @@
 ---
 name: cxo-sdlc
-description: SDLC with Codex in the build seats (Codex designs, implements and tests; Claude reviews). Claude Code only; needs the sdlc plugin. Use only when the user says "use CXO-SDLC" or invokes this skill directly.
+description: SDLC with Codex in the build seats (Codex designs, implements and tests; Claude reviews). Claude Code only. Use only when the user says "use CXO-SDLC" or invokes this skill directly.
 argument-hint: <task description>
 ---
 
 # CXO-SDLC
 
-The same process as the `sdlc` skill, with a different agent in each seat. Load the `sdlc:sdlc` skill with the Skill tool and follow its steps 0 to 9 and its Report exactly, with the substitutions below. If the Skill call fails, tell the user to install the `sdlc` plugin. Everything not mentioned here (when to send feedback, verdict rounds, gates, commit and deploy rules) is unchanged. This skill runs only in Claude Code, on the balanced tier at the main-session effort in the `sdlc` table, like the `sdlc` orchestrator.
+The same process as the `sdlc` skill, with a different agent in each seat. Load the `sdlc:sdlc` skill with the Skill tool and follow its steps 0 to 9 and its Report exactly, with the substitutions below. Everything not mentioned here (when to send feedback, verdict rounds, gates, commit and deploy rules) is unchanged. This skill runs only in Claude Code, on the balanced tier at the main-session effort in the `sdlc` table, like the `sdlc` orchestrator.
 
 ## Agents
 

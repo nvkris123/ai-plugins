@@ -28,8 +28,8 @@ antigravity_label = "Gemini 4 Hydrogen or Claude Sonnet 5.5"
 #   steps             SDLC steps the agent runs in (shown in the skill's table)
 #   tier              strong or balanced
 #   effort            reasoning effort on every host
-#   cxo_host          which host the sdlc-codex plugin runs this seat on: claude or codex
-#   cxo_effort        optional; effort for the Codex seat in sdlc-codex, when it differs
+#   cxo_host          which host the cxo-sdlc skill runs this seat on: claude or codex
+#   cxo_effort        optional; effort for the Codex seat in cxo-sdlc, when it differs
 #   antigravity_tools tool grants in the Antigravity agent file
 [agents.sdlc-designer]
 steps = "1, 3"

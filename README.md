@@ -147,17 +147,7 @@ Run one task through a multi-agent software-development lifecycle: separate suba
 claude plugin install sdlc@ai-plugins
 ```
 
-Say "use SDLC" and give the task. Codex needs one extra step, because roles aren't part of Codex plugins. See [plugins/sdlc/README.md](plugins/sdlc/README.md).
-
-### SDLC with Codex
-
-The same workflow with Codex designing, implementing and testing and Claude reviewing. Claude Code only; installing it also installs `sdlc`.
-
-```bash
-claude plugin install sdlc-codex@ai-plugins
-```
-
-See [plugins/sdlc-codex/README.md](plugins/sdlc-codex/README.md).
+Say "use SDLC" and give the task. Codex needs one extra step, because roles aren't part of Codex plugins. Claude Code also gets a second skill, CXO-SDLC (say "use CXO-SDLC"): the same workflow with Codex designing, implementing and testing and Claude reviewing. See [plugins/sdlc/README.md](plugins/sdlc/README.md).
 
 ## Privacy
 
@@ -191,14 +181,12 @@ plugins/
   sdlc/
     .codex-plugin/plugin.json
     .claude-plugin/plugin.json
-    skills/sdlc/                     # the orchestrator skill + coding standards
+    skills/sdlc/                     # the orchestrator skill + coding standards (all hosts)
+    skills/cxo-sdlc/                 # Claude Code only (hidden from Codex prompts): skill, codex-role.py, roles/
     src/                             # agent sources and config.toml (edit these)
     agents/ codex/ antigravity/      # generated agents for each host
     scripts/                         # sdlc_build.py, measure_run.py
-  sdlc-codex/
-    .claude-plugin/plugin.json       # Claude Code only
-    skills/cxo-sdlc/                 # skill, codex-role.py and generated roles/
-tests/sdlc/                          # tests for the SDLC plugins
+tests/sdlc/                          # tests for the SDLC plugin
 ```
 
 ## Development

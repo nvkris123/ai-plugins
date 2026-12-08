@@ -45,7 +45,7 @@ def handwritten_files() -> list[Path]:
     files = sorted((SDLC_ROOT / "src" / "agents").glob("*.md"))
     files += [SDLC_ROOT / "skills" / "sdlc" / "coding-standards.md",
               SDLC_ROOT / "skills" / "sdlc" / "SKILL.md", CXO_SKILL / "SKILL.md",
-              SDLC_ROOT / "README.md", PLUGINS_DIR / "sdlc-codex" / "README.md",
+              SDLC_ROOT / "README.md",
               PLUGINS_DIR.parent / "README.md"]
     return files
 
@@ -182,9 +182,9 @@ class ModelBumpTest(unittest.TestCase):
             self.assertEqual(build.stale_outputs(plugins), [])
             self.assertIn("model: ZZCLAUDE", (plugins / "sdlc" / "agents" / "sdlc-designer.md").read_text())
             self.assertIn('model = "ZZCODEX"', (plugins / "sdlc" / "codex" / "agents" / "code-reviewer.toml").read_text())
-            self.assertIn('model = "ZZCODEX"', (plugins / "sdlc-codex" / "skills" / "cxo-sdlc" / "roles" / "sdlc-designer.toml").read_text())
+            self.assertIn('model = "ZZCODEX"', (plugins / "sdlc" / "skills" / "cxo-sdlc" / "roles" / "sdlc-designer.toml").read_text())
             for block_file in (plugins / "sdlc" / "skills" / "sdlc" / "SKILL.md",
-                               plugins / "sdlc-codex" / "skills" / "cxo-sdlc" / "SKILL.md"):
+                               plugins / "sdlc" / "skills" / "cxo-sdlc" / "SKILL.md"):
                 self.assertIn("ZZCODEX", block_file.read_text())
             self.assertIn("ZZLABEL", (plugins / "sdlc" / "skills" / "sdlc" / "SKILL.md").read_text())
             for path in plugins.rglob("*"):

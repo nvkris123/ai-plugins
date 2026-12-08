@@ -38,7 +38,7 @@ def _manifest_text(path: Path) -> str:
 
 def scanned_texts() -> dict[str, str]:
     """Relative path -> the text to scan, for everything this repo's new content publishes."""
-    paths = [p for name in ("sdlc", "sdlc-codex") for p in (PLUGINS_DIR / name).rglob("*") if _is_published(p)]
+    paths = [p for p in (PLUGINS_DIR / "sdlc").rglob("*") if _is_published(p)]
     paths += [p for p in (REPO_ROOT / "tests").rglob("*") if _is_published(p) and p.resolve() != THIS_FILE]
     paths.append(REPO_ROOT / "README.md")
     json_paths = {REPO_ROOT / ".claude-plugin" / "marketplace.json",
@@ -63,7 +63,7 @@ def matches(pattern: re.Pattern, texts: dict[str, str]) -> list[str]:
 class PrivacyTest(unittest.TestCase):
     def test_scan_covers_the_expected_files(self):
         names = set(scanned_texts())
-        for expected in ("README.md", "plugins/sdlc/src/config.toml", "plugins/sdlc-codex/skills/cxo-sdlc/SKILL.md",
+        for expected in ("README.md", "plugins/sdlc/src/config.toml", "plugins/sdlc/skills/cxo-sdlc/SKILL.md",
                          ".claude-plugin/marketplace.json", "plugins/sdlc/.claude-plugin/plugin.json"):
             self.assertIn(expected, names)
 

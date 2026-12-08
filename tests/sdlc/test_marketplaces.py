@@ -10,6 +10,7 @@ CLAUDE_MARKETPLACE = REPO_ROOT / ".claude-plugin" / "marketplace.json"
 CODEX_MARKETPLACE = REPO_ROOT / ".agents" / "plugins" / "marketplace.json"
 CODEX_AUTHENTICATION = frozenset({"ON_INSTALL", "ON_USE"})
 RELATIVE_PREFIX = "./"
+SHARED_SKILLS = "./skills/"
 
 
 def load(path):
@@ -38,12 +39,17 @@ class MarketplaceTest(unittest.TestCase):
                                                      root / ".codex-plugin" / "plugin.json") if p.is_file()}
             self.assertEqual(len(versions), 1, (entry["name"], versions))
 
-    def test_sdlc_plugins_are_listed(self):
-        names = {entry["name"] for entry in load(CLAUDE_MARKETPLACE)["plugins"]}
-        self.assertTrue({"sdlc", "sdlc-codex"} <= names)
-        codex_names = {entry["name"] for entry in load(CODEX_MARKETPLACE)["plugins"]}
-        self.assertIn("sdlc", codex_names)
-        self.assertNotIn("sdlc-codex", codex_names)  # Claude Code only
+    def test_sdlc_plugin_is_listed_in_both_marketplaces(self):
+        for marketplace in (CLAUDE_MARKETPLACE, CODEX_MARKETPLACE):
+            names = {entry["name"] for entry in load(marketplace)["plugins"]}
+            self.assertIn("sdlc", names)
+
+    def test_cxo_sdlc_is_hidden_from_codex_prompts(self):
+        root = REPO_ROOT / "plugins" / "sdlc"
+        self.assertEqual(load(root / ".codex-plugin" / "plugin.json")["skills"], SHARED_SKILLS)
+        self.assertNotIn("skills", load(root / ".claude-plugin" / "plugin.json"))  # found by default
+        policy = (root / "skills" / "cxo-sdlc" / "agents" / "openai.yaml").read_text()
+        self.assertIn("allow_implicit_invocation: false", policy)  # Codex omits it from the prompt
 
 
 if __name__ == "__main__":

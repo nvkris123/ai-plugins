@@ -10,8 +10,7 @@ from types import ModuleType
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PLUGINS_DIR = REPO_ROOT / "plugins"
 SDLC_ROOT = PLUGINS_DIR / "sdlc"
-CXO_ROOT = PLUGINS_DIR / "sdlc-codex"
-CXO_SKILL = CXO_ROOT / "skills" / "cxo-sdlc"
+CXO_SKILL = SDLC_ROOT / "skills" / "cxo-sdlc"
 AGENT_NAMES = ("sdlc-designer", "design-reviewer", "implementer", "code-reviewer", "sdlc-tester")
 
 
@@ -25,9 +24,7 @@ def load_script(path: Path, name: str) -> ModuleType:
 
 
 def copy_plugins(destination: Path) -> Path:
-    """Copy both plugins into destination/plugins and return that folder."""
+    """Copy the plugin into destination/plugins and return that folder."""
     plugins = destination / "plugins"
-    for name in ("sdlc", "sdlc-codex"):
-        shutil.copytree(PLUGINS_DIR / name, plugins / name,
-                        ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(SDLC_ROOT, plugins / "sdlc", ignore=shutil.ignore_patterns("__pycache__"))
     return plugins

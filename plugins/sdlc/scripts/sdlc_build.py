@@ -7,7 +7,7 @@ effort and tier choice) and skills/sdlc/coding-standards.md. The build generates
     codex/agents/*.toml             Codex roles
     antigravity/agents/*.md         Antigravity subagents
     the agent table in skills/sdlc/SKILL.md
-    the seat table and roles/*.toml of the sdlc-codex plugin's cxo-sdlc skill
+    the seat table and roles/*.toml of the Claude-only cxo-sdlc skill (skills/cxo-sdlc)
 
     sdlc_build.py build                 # regenerate everything (run from a clone of ai-plugins)
     sdlc_build.py check                 # exit 1 and list the files that are stale
@@ -35,7 +35,6 @@ EnumT = TypeVar("EnumT", bound=StrEnum)
 
 PLUGIN_ROOT = Path(__file__).resolve().parent.parent
 PLUGIN_NAME = "sdlc"
-CXO_PLUGIN_NAME = "sdlc-codex"
 CXO_SKILL_NAME = "cxo-sdlc"
 CODEX_PLUGIN_REF = "sdlc@ai-plugins"
 
@@ -383,7 +382,7 @@ def _agent_outputs(plugin_root: Path, cxo_roles: Path, cfg: BuildConfig, standar
 
 
 def _cxo_skill_dir(plugins_dir: Path) -> Path:
-    return plugins_dir / CXO_PLUGIN_NAME / "skills" / CXO_SKILL_NAME
+    return plugins_dir / PLUGIN_NAME / "skills" / CXO_SKILL_NAME
 
 
 def generated_dirs(plugins_dir: Path) -> tuple[Path, ...]:
@@ -567,7 +566,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command in ("build", "check"):
             plugins_dir = _repo_plugins_dir(args.plugins_dir)
             if plugins_dir is None:
-                print("run from a clone of ai-plugins (plugins/sdlc and plugins/sdlc-codex)", file=sys.stderr)
+                print("run from a clone of ai-plugins (plugins/sdlc)", file=sys.stderr)
                 return EXIT_USAGE
             return _run_build(args.command, plugins_dir)
         if args.command == "install-codex":
