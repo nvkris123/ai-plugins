@@ -18,10 +18,11 @@ import argparse
 import json
 import subprocess
 import sys
-import tomllib
 from dataclasses import dataclass
-from enum import StrEnum
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))  # the plugin's py_compat.py
+from py_compat import StrEnum, tomllib  # noqa: E402  (3.11 features, shimmed for 3.8 and newer)
 
 DEFAULT_ROLES_DIR = Path(__file__).resolve().parent.parent / "roles"
 READ_ONLY_ROLES = frozenset({"design-reviewer", "code-reviewer"})

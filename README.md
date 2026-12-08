@@ -10,7 +10,7 @@ your tool of choice, then install any plugin listed here.
 Requires:
 
 - Codex CLI or Claude Code CLI
-- Python 3 for plugins that bundle Python scripts
+- Python 3.8 or newer for plugins that bundle Python scripts (standard library only)
 
 ### Codex
 

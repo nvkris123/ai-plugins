@@ -62,6 +62,7 @@ agents/                             # generated: Claude Code agents
 codex/agents/                       # generated: Codex roles
 antigravity/agents/                 # generated: Antigravity subagents
 scripts/sdlc_build.py               # build | check | install-codex | install-antigravity
+scripts/py_compat.py                # tomllib and StrEnum for Python 3.8 to 3.10 (the scripts need Python 3.8 or newer)
 scripts/measure_run.py              # tokens per agent for a Claude Code session
 ```
 

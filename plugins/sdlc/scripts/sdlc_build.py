@@ -24,12 +24,13 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass
-from enum import StrEnum
 from pathlib import Path
 from typing import TypeVar
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # py_compat.py sits beside this script
+from py_compat import StrEnum, tomllib  # noqa: E402  (3.11 features, shimmed for 3.8 and newer)
 
 EnumT = TypeVar("EnumT", bound=StrEnum)
 

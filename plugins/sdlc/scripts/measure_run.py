@@ -32,6 +32,7 @@ BIG_RESULT_CHARS = 8000  # a tool result longer than this stays in context for e
 PLUGIN_PREFIX = "sdlc:"
 MAIN_ROLE = "(main)"
 INSTRUCTION_FILES = frozenset({"CLAUDE.md", "AGENTS.md"})
+META_SUFFIX = ".meta.json"
 SUBAGENTS_DIR = "subagents"
 
 
@@ -194,7 +195,8 @@ def find_main_transcript(session_dir: Path) -> Path | None:
 
 def role_of(meta_path: Path) -> str:
     meta = json.loads(meta_path.read_text())
-    return str(meta.get("agentType", "?")).removeprefix(PLUGIN_PREFIX)
+    agent = str(meta.get("agentType", "?"))
+    return agent[len(PLUGIN_PREFIX):] if agent.startswith(PLUGIN_PREFIX) else agent
 
 
 def measure_session(session_dir: Path) -> list[Instance]:
@@ -202,8 +204,8 @@ def measure_session(session_dir: Path) -> list[Instance]:
     main = find_main_transcript(session_dir)
     if main:
         instances.append(measure_transcript(main, MAIN_ROLE, is_subagent=False))
-    for meta in sorted((session_dir / SUBAGENTS_DIR).glob("*.meta.json")):
-        transcript = meta.with_name(meta.name.removesuffix(".meta.json") + ".jsonl")
+    for meta in sorted((session_dir / SUBAGENTS_DIR).glob(f"*{META_SUFFIX}")):
+        transcript = meta.with_name(meta.name[:-len(META_SUFFIX)] + ".jsonl")
         if transcript.is_file():
             instances.append(measure_transcript(transcript, role_of(meta), is_subagent=True))
     return instances
