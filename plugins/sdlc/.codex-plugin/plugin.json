@@ -1,0 +1,19 @@
+{
+  "name": "sdlc",
+  "version": "1.0.0",
+  "description": "Run one task through a multi-agent SDLC with Codex: design, design review, implement, code review, test, commit and deploy.",
+  "author": {
+    "name": "Vinay"
+  },
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "SDLC",
+    "shortDescription": "Design, review, build, test and ship one task with subagents.",
+    "longDescription": "SDLC runs one task through separate subagents: a designer, a design reviewer, an implementer, a code reviewer and a tester, with the main session relaying and gating between them. Roles are not part of Codex plugins, so run the plugin's scripts/sdlc_build.py install-codex once after installing or updating it.",
+    "developerName": "Vinay",
+    "category": "Development",
+    "capabilities": ["Subagents", "Code review", "Testing"],
+    "defaultPrompt": "Use SDLC and execute the task: "
+  }
+}

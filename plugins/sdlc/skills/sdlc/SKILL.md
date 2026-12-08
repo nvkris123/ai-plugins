@@ -1,0 +1,110 @@
+---
+name: sdlc
+description: Multi-agent SDLC for one task. Separate subagents design, review the design, implement, review the code and test; then commit, push and deploy. Use only when the user says "use SDLC" or invokes this skill directly, never for an ordinary build request.
+argument-hint: <task description>
+---
+
+# SDLC
+
+You orchestrate from the main session, because subagents can't spawn subagents. Run the steps in order and wait for each agent to finish before starting the next. The task is the user's request (`$ARGUMENTS` in Claude Code).
+
+The orchestrator relays and gates; it doesn't judge design or code on its own. Run the main session on the balanced tier at the effort in the table. Judgment calls go back to the strong-tier reviewers (steps 3 and 8).
+
+## Agents
+
+<!-- BEGIN GENERATED: agents (edit src/config.toml, then run scripts/sdlc_build.py) -->
+Antigravity models by tier:
+- **strong:** Antigravity `pro` (Argon).
+- **balanced:** Antigravity `inherit` (Gemini 4 Hydrogen or Claude Sonnet 5.5; `inherit` runs on the main session's model and effort).
+
+**Main session:** balanced tier (Claude Code `sonnet`, Codex `gpt-6.1-terra`), high effort.
+
+| Steps | Agent | Claude Code (subagent_type, model, effort) | Codex (model, effort) | Antigravity (Model) |
+|---|---|---|---|---|
+| 1, 3 | `sdlc-designer` | `sdlc:sdlc-designer`, `opus`, high | `gpt-6.2-sol`, high | `pro` |
+| 2, 3 | `design-reviewer` | `sdlc:design-reviewer`, `opus`, high | `gpt-6.2-sol`, high | `pro` |
+| 4, 6 | `implementer` | `sdlc:implementer`, `sonnet`, high | `gpt-6.1-terra`, high | `inherit` |
+| 5, 8 | `code-reviewer` | `sdlc:code-reviewer`, `opus`, high | `gpt-6.2-sol`, high | `pro` |
+| 7 | `sdlc-tester` | `sdlc:sdlc-tester`, `sonnet`, medium | `gpt-6.1-terra`, medium | `inherit` |
+<!-- END GENERATED: agents -->
+
+- **Claude Code:** launch with `Agent` using the table's `subagent_type` (the `sdlc:` prefix is required; the steps below use bare names), `model`, `effort`, and `run_in_background: false`. Send feedback with `SendMessage` to the agent's id; if it's deferred, load it with ToolSearch `select:SendMessage`.
+- **Codex:** launch with `spawn_agent` (`agent_type` is the Agent column; fresh context: `fork_context: false`, or `fork_turns: "none"` on multi-agent v2), then `wait_agent` with a long timeout. The role file (`$CODEX_HOME/agents/<agent>.toml`) sets the model and effort, so don't override them. If `spawn_agent` lists none of these roles, stop and tell the user to run the plugin's `scripts/sdlc_build.py install-codex`. Send feedback with `send_input` and then `wait_agent`; if the agent was closed, `resume_agent` it first. `close_agent` each agent after its last step (`code-reviewer` after step 8).
+- **Antigravity:** run the main session on a balanced-tier model, so the balanced agents run on it; the designer and both reviewers use the strong tier's `Model`. Launch each agent with `invoke_subagent` (`TypeName` is the Agent column, `Role`, `Prompt`, `Model` from the table), then end your turn and wait for its completion message (don't poll). Send feedback in steps 3, 6, 7 and 8 with `send_message` (`Recipient: <conversationId>`, `Message`) to resume the same subagent.
+
+Feedback always goes back to the agent that did the work, never to a new one. Questions for a verdict (steps 3 and 8) go back to the reviewer that raised the point, or that reviewed that stage.
+
+## 0. Set up
+
+- Read the repo's CLAUDE.md, AGENTS.md or GEMINI.md and any memory that applies. Note where designs live, the test command, doc-update rules, git rules and any deploy step.
+- Pick the design file path:
+  - If the repo keeps design notes (for example a `docs/design/` folder), follow its convention; the design is then committed with the code.
+  - Otherwise use `<scratchpad>/sdlc/<task-slug>/design.md` (in Antigravity, `<appDataDir>/brain/<conversation-id>/scratch/sdlc/<task-slug>/design.md`), or `/tmp/sdlc/<task-slug>/design.md` if there is no scratchpad. That copy isn't committed.
+- Run `git status` and note files that were already dirty; they aren't part of this task.
+- Track steps 1 to 9 in a task list or plan.
+
+## 1. Design
+
+Launch `sdlc-designer` with:
+- the task in the user's own words
+- the repo path (and target subproject path in a multi-project repo) and the design file path
+- the repo rules that matter
+
+Don't suggest a solution.
+
+## 2. Design review
+
+Launch `design-reviewer` with the design file path and the code it touches. Don't summarise the design for it.
+
+## 3. Revise the design
+
+Send the review to the designer verbatim. Then read the revised design, including its "Review changes" section.
+- If it rejected a review point, don't decide who is right yourself. Send the point and the designer's reason to `design-reviewer` (the same agent) and ask for a verdict: accept the rejection, or insist with a reason. If it insists, send that to the designer verbatim. One round; if they still disagree, ask the user.
+- If the disagreement is a product decision, ask the user.
+
+## 4. Implement
+
+Launch `implementer` with:
+- the design file path
+- the repo rules, the exact build and test commands, and the files it must not touch
+
+## 5. Code review
+
+Launch `code-reviewer` with the design file path and how to get the diff: `git diff`, plus any new untracked files by name.
+
+## 6. Fix the code
+
+Send the review to the implementer verbatim. Ask it to fix every bug, say which nits it took, and rerun the tests. If the fixes added new logic or files, repeat step 5 once.
+
+## 7. Test
+
+Launch `sdlc-tester` with the design file path, how to get the diff and the suite command.
+- If it reports a code bug, send the failure to the implementer, then ask the tester to rerun.
+- After two failed rounds, stop and tell the user.
+
+## 8. Check, commit, push
+
+1. Compare the diff with the design: everything designed is built, nothing extra was added, and every deviation is explained. Check it against `coding-standards.md` in this skill's folder (repo rules override it). List each mismatch you find, but don't rule on it yourself: send the list to `code-reviewer` (the same agent) for a verdict on each, then send any it confirms to the implementer as in step 6. If you find none, say so and go on.
+2. Run the full suite yourself on the exact tree you will commit. If anything fails, don't commit: fix it through the implementer, or tell the user.
+3. Include the doc updates the repo rules require (design note, decision log, task status) in the same commit.
+4. Stage this task's files by path, never with `git add -A`.
+5. Commit in the repo's message style, with any attribution lines the session or repo rules ask for.
+6. Rebase onto the remote if it has moved on, then push. If there is no remote, or the repo rules say not to push, say so.
+
+## 9. Deploy
+
+If the repo rules or the design name a deploy step (for example restarting a service and checking its log for a ready line), run it and confirm it worked.
+- Don't do anything the repo rules say needs the user's OK first.
+- Don't touch targets the user hasn't named.
+- If there is no deploy step, say "no deploy step".
+
+## Report
+
+End with a short report:
+- what the design review found and what changed because of it
+- what the code review found and what changed because of it
+- the tests changed or added, and the suite's pass/fail counts
+- the commit hash and push result
+- the deploy result
+
+Say plainly if any step was skipped or failed.

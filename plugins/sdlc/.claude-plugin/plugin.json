@@ -1,0 +1,11 @@
+{
+  "name": "sdlc",
+  "displayName": "SDLC",
+  "version": "1.0.0",
+  "description": "Multi-agent SDLC for one task: separate subagents design, review the design, implement, review the code and test, then commit, push and deploy. Works in Claude Code, Codex and Antigravity.",
+  "author": {
+    "name": "Vinay"
+  },
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "keywords": ["sdlc", "subagents", "code-review", "design-review", "testing", "workflow"]
+}

@@ -16,6 +16,18 @@
       "description": "Skills and subagent for maintaining a second-brain wiki — /ingest, /query, /lint, /move.",
       "category": "Productivity",
       "source": "./plugins/second-brain"
+    },
+    {
+      "name": "sdlc",
+      "description": "Multi-agent SDLC for one task: design, design review, implement, code review, test, commit and deploy, with separate subagents. Claude Code, Codex and Antigravity.",
+      "category": "Development",
+      "source": "./plugins/sdlc"
+    },
+    {
+      "name": "sdlc-codex",
+      "description": "SDLC with Codex in the build seats (Codex designs, implements and tests; Claude reviews). Claude Code only; needs the sdlc plugin.",
+      "category": "Development",
+      "source": "./plugins/sdlc-codex"
     }
   ]
 }

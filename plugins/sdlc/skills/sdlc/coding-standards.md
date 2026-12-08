@@ -1,0 +1,7 @@
+These are defaults. Apply them to the code you add or change unless the repo's CLAUDE.md or AGENTS.md says otherwise. Don't refactor untouched code to meet them.
+
+1. Modular functions: keep each function under 100 lines where feasible. A longer one is fine only when it does one single task that reads best in one place; otherwise break it into smaller, well-named helpers.
+2. Enums, not bare strings: when a string stands for one of a fixed set of values (a state, mode, kind, command, event type), define an enum and use its members instead of string literals (Python `enum.StrEnum` on 3.11+, else `class X(str, Enum)`; Swift `enum`; C++ `enum class`). Free text such as messages, names, user input and paths stays a string.
+3. No magic numbers: give every meaningful literal number a named constant (UPPER_SNAKE_CASE at module level in Python), with its unit in the name or a comment, e.g. `MIN_REQUEST_GAP_S = 1.5`. Plain 0, 1 and -1 for indexing, counting or sign are fine.
+4. Python: use a `@dataclass` (`frozen=True` when it shouldn't change) or a Pydantic `BaseModel` (when it needs validation or JSON (de)serialization, e.g. at an API boundary) for data, not a dict. Dicts are only for true mappings with arbitrary keys; convert raw JSON to the model at the edge.
+5. Python: a constant that represents a group of objects (allowed values, valid extensions, enum members that share a behaviour) is a `frozenset`, not a list, tuple or set.

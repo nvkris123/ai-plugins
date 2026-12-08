@@ -1,0 +1,68 @@
+# The only place that names models, efforts and tiers.
+# After editing, run: python3 scripts/sdlc_build.py build
+# Hand-written files speak of "strong" and "balanced" tiers only; a test enforces that.
+
+# The orchestrating (main) session. Uses the tier's model on each host.
+[main_session]
+tier = "balanced"
+effort = "high"
+
+# Per tier and per host, the model to use.
+#   claude            Claude Code model alias
+#   codex             Codex model id
+#   antigravity       value of the Antigravity subagent Model selector
+#   antigravity_label what to pick in Antigravity's UI for the main session
+[tiers.strong]
+claude = "opus"
+codex = "gpt-6.2-sol"
+antigravity = "pro"
+antigravity_label = "Argon"
+
+[tiers.balanced]
+claude = "sonnet"
+codex = "gpt-6.1-terra"
+antigravity = "inherit"
+antigravity_label = "Gemini 4 Hydrogen or Claude Sonnet 5.5"
+
+# One table per agent; the table order is the order of the generated table.
+#   steps             SDLC steps the agent runs in (shown in the skill's table)
+#   tier              strong or balanced
+#   effort            reasoning effort on every host
+#   cxo_host          which host the sdlc-codex plugin runs this seat on: claude or codex
+#   cxo_effort        optional; effort for the Codex seat in sdlc-codex, when it differs
+#   antigravity_tools tool grants in the Antigravity agent file
+[agents.sdlc-designer]
+steps = "1, 3"
+tier = "strong"
+effort = "high"
+cxo_host = "codex"
+antigravity_tools = ["read_file", "write_file", "edit_file", "run_command", "manage_task", "search_web"]
+
+[agents.design-reviewer]
+steps = "2, 3"
+tier = "strong"
+effort = "high"
+cxo_host = "claude"
+antigravity_tools = ["read_file", "run_command", "manage_task"]
+
+[agents.implementer]
+steps = "4, 6"
+tier = "balanced"
+effort = "high"
+cxo_host = "codex"
+antigravity_tools = ["read_file", "write_file", "edit_file", "run_command", "manage_task"]
+
+[agents.code-reviewer]
+steps = "5, 8"
+tier = "strong"
+effort = "high"
+cxo_host = "claude"
+antigravity_tools = ["read_file", "run_command", "manage_task"]
+
+[agents.sdlc-tester]
+steps = "7"
+tier = "balanced"
+effort = "medium"
+cxo_host = "codex"
+cxo_effort = "high"
+antigravity_tools = ["read_file", "write_file", "edit_file", "run_command", "manage_task"]

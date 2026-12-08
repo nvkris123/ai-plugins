@@ -139,6 +139,26 @@ claude plugin install second-brain@ai-plugins --scope project
 Then follow [plugins/second-brain/README.md](plugins/second-brain/README.md) to
 generate the brain's `CLAUDE.md` and start ingesting.
 
+### SDLC
+
+Run one task through a multi-agent software-development lifecycle: separate subagents design it, review the design, implement it, review the code and test it, then the main session commits, pushes and deploys. It runs on Claude Code, Codex and Antigravity, from one set of agent sources and one model config.
+
+```bash
+claude plugin install sdlc@ai-plugins
+```
+
+Say "use SDLC" and give the task. Codex needs one extra step, because roles aren't part of Codex plugins. See [plugins/sdlc/README.md](plugins/sdlc/README.md).
+
+### SDLC with Codex
+
+The same workflow with Codex designing, implementing and testing and Claude reviewing. Claude Code only; installing it also installs `sdlc`.
+
+```bash
+claude plugin install sdlc-codex@ai-plugins
+```
+
+See [plugins/sdlc-codex/README.md](plugins/sdlc-codex/README.md).
+
 ## Privacy
 
 Plugins in this repository are designed to run local scripts where possible. Amazon Spending Analyzer keeps your Amazon export local. Its deterministic ingestion, analysis, and dashboard scripts do not call an LLM, Codex CLI, or an API.
@@ -168,7 +188,30 @@ plugins/
     skills/                          # ingest, query, lint, move (+ move-page.py)
     agents/                          # wiki-researcher subagent
     commands/                        # /second-brain:<name> slash commands
+  sdlc/
+    .codex-plugin/plugin.json
+    .claude-plugin/plugin.json
+    skills/sdlc/                     # the orchestrator skill + coding standards
+    src/                             # agent sources and config.toml (edit these)
+    agents/ codex/ antigravity/      # generated agents for each host
+    scripts/                         # sdlc_build.py, measure_run.py
+  sdlc-codex/
+    .claude-plugin/plugin.json       # Claude Code only
+    skills/cxo-sdlc/                 # skill, codex-role.py and generated roles/
+tests/sdlc/                          # tests for the SDLC plugins
 ```
+
+## Development
+
+Work happens on a `dev` branch; a release is a merge to `main` plus a version bump in the manifests. The SDLC plugins generate some of their files from sources, and the generated files are committed:
+
+```bash
+python3 plugins/sdlc/scripts/sdlc_build.py build     # regenerate agents, roles and tables
+python3 plugins/sdlc/scripts/sdlc_build.py check     # exit 1 if any generated file is stale
+python3 -m unittest discover -s tests/sdlc -v        # tests, including the privacy scan
+```
+
+Both plugins are public, so nothing personal ships. The privacy test checks for home paths; to also check a private list of names, point `AI_PLUGINS_PRIVATE_DENYLIST` at a file of one regex per line (kept outside this repo).
 
 ## Troubleshooting
 

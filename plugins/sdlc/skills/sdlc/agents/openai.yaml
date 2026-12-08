@@ -1,0 +1,7 @@
+interface:
+  display_name: "SDLC"
+  short_description: "Design, review, build, test and ship one task with subagents"
+  default_prompt: "Use SDLC and execute the task: "
+
+policy:
+  allow_implicit_invocation: true

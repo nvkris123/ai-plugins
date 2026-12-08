@@ -1,0 +1,12 @@
+{
+  "name": "sdlc-codex",
+  "displayName": "SDLC with Codex",
+  "version": "1.0.0",
+  "description": "SDLC with Codex in the build seats: Codex designs, implements and tests, and Claude reviews. Claude Code only; depends on the sdlc plugin.",
+  "author": {
+    "name": "Vinay"
+  },
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "keywords": ["sdlc", "codex", "subagents", "workflow"],
+  "dependencies": ["sdlc"]
+}

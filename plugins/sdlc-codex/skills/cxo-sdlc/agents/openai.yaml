@@ -1,0 +1,7 @@
+interface:
+  display_name: "CXO-SDLC"
+  short_description: "Claude Code only: SDLC with Codex designing and implementing"
+  default_prompt: "Use CXO-SDLC and execute the task: "
+
+policy:
+  allow_implicit_invocation: false
