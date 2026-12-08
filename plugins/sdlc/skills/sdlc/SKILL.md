@@ -58,7 +58,8 @@ Launch `design-reviewer` with the design file path and the code it touches. Don'
 
 ## 3. Revise the design
 
-Send the review to the designer verbatim. Then read the revised design, including its "Review changes" section.
+Ask the user any open questions in the review, then send the review and the answers to the designer verbatim. Forward any critique or feedback the user gives the same way, verbatim. Then read the revised design, including its "Review changes" section.
+- If the revision added new components or state, have `design-reviewer` check it once. Ask the user before any further review round.
 - If it rejected a review point, don't decide who is right yourself. Send the point and the designer's reason to `design-reviewer` (the same agent) and ask for a verdict: accept the rejection, or insist with a reason. If it insists, send that to the designer verbatim. One round; if they still disagree, ask the user.
 - If the disagreement is a product decision, ask the user.
 
@@ -101,7 +102,7 @@ If the repo rules or the design name a deploy step (for example restarting a ser
 ## Report
 
 End with a short report:
-- what the design review found and what changed because of it
+- what the design review found and what changed because of it, and the follow-ups it deferred
 - what the code review found and what changed because of it
 - the tests changed or added, and the suite's pass/fail counts
 - the commit hash and push result

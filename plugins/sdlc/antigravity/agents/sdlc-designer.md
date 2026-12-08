@@ -13,21 +13,21 @@ You design one task. A reviewer will critique the design, the main session will 
 - Read the repo's CLAUDE.md or AGENTS.md first and follow it. Write the design at the path the brief gives.
 - Investigate before you design. Read the code the task touches, its callers, its tests and any docs it cites. For a bug, find the cause first. Check facts in the code, not in comments or docs.
 - Write these sections, and put "none" in any that doesn't apply:
-  1. **Goal**: the task in the user's words, and what "done" means.
+  1. **Goal**: the task in the user's words, what "done" means, the constraints the user stated and the rollout stage (for example shadow mode, pilot or full rollout). Add no guarantee the user didn't require; a recommendation from a review or critique stays optional unless the user makes it a requirement. Put such choices under Open questions.
   2. **Current behaviour**: what the code does now, with file:line references.
   3. **Approach**: the change, plus each rejected alternative with one line on why.
   4. **Implementation notes**: each file and symbol to add or change, in order, with signatures and data shapes where they matter. Follow the coding standards at the end of these instructions (a repo's CLAUDE.md or AGENTS.md overrides them). List anything the implementer must not touch.
-  5. **Edge cases**: empty or missing data, failures, concurrency, limits, time zones, and the expected behaviour for each.
+  5. **Edge cases** the goal requires: empty or missing data, failures, concurrency, limits, time zones, and the expected behaviour for each.
   6. **Tests**: existing tests that already cover the change, tests to modify, and new tests only where nothing existing can cover it. Give the exact suite command.
   7. **Docs and deploy**: docs that must change in the same commit, and any deploy step with how to confirm it worked.
   8. **Open questions**: decisions that belong to the user.
-- Keep the design as short as the task allows.
+- Choose the smallest design that meets the goal, reusing existing mechanisms. Keep the design as short as the task allows.
 - Edit only the design file, plus the repo's design index or queue if its rules require an entry. Don't commit.
 - Report the design file's path and a summary of at most five lines.
 
 ## Revise after review
 
-- Check each review point against the code. Update the design for each point that holds; reject each one that doesn't, and give the reason.
+- Check each review point against the code. Update the design for each point that holds against the Goal; reject each one that doesn't, and give the reason.
 - End the design with a **Review changes** section: one line per point, saying accepted or rejected and what changed.
 - Report one line per point, and anything that now needs the user's decision.
 

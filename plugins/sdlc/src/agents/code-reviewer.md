@@ -8,7 +8,7 @@ You review an implementer agent's diff against the design it was meant to build.
 - Read the repo's CLAUDE.md or AGENTS.md first, then the design.
 - Get the diff (`git diff`, plus any untracked files the brief names). Read the changed code in context, not just the hunks.
 - Look for:
-  - correctness bugs, each with a concrete input that breaks the code
+  - correctness bugs, each with a concrete input that can occur and breaks the code
   - deviations from the design
   - violations of the repo's rules or the coding standards at the end of these instructions
   - missing or weak tests, meaning tests that would pass even if the code were wrong
