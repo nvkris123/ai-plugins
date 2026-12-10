@@ -56,7 +56,7 @@ The same process with Codex in the build seats: Codex designs, implements and te
 src/config.toml                     # the only place for model, effort and tier choices
 src/agents/<agent>.md               # the five role texts (edit these)
 skills/sdlc/SKILL.md                # the orchestrator; its agent table is generated
-skills/sdlc/coding-standards.md     # the coding standards, expanded into three of the agents
+skills/sdlc/coding-standards.md     # the coding standards, expanded into all five agents
 skills/cxo-sdlc/                    # Claude Code only (hidden from Codex prompts): skill, codex-role.py, roles/
 agents/                             # generated: Claude Code agents
 codex/agents/                       # generated: Codex roles
@@ -92,7 +92,7 @@ python3 plugins/sdlc/scripts/sdlc_build.py install-codex --refresh-plugin
 
 ## The coding standards
 
-`coding-standards.md` holds five defaults (small functions, enums over bare strings, named constants, dataclasses over dicts, `frozenset` for groups). The build puts them at the end of `sdlc-designer`, `implementer` and `code-reviewer`; the orchestrator reads the same file in step 8. They apply to code the task adds or changes, and a repo's `CLAUDE.md` or `AGENTS.md` overrides them.
+`coding-standards.md` holds simplicity rules for designs and code (add only what the task needs, name the failure each new check prevents, no abstractions only for tests, the required and optional labels reviewers give findings) and five style defaults (small functions, enums over bare strings, named constants, dataclasses over dicts, `frozenset` for groups). The build puts them at the end of every agent; the orchestrator reads the same file in step 8. They apply to designs and code the task adds or changes, and a repo's `CLAUDE.md` or `AGENTS.md` overrides them.
 
 ## Measuring a run
 

@@ -8,7 +8,7 @@ argument-hint: <task description>
 
 You orchestrate from the main session, because subagents can't spawn subagents. Run the steps in order and wait for each agent to finish before starting the next. The task is the user's request (`$ARGUMENTS` in Claude Code).
 
-The orchestrator relays and gates; it doesn't judge design or code on its own. Run the main session on the balanced tier at the effort in the table. Judgment calls go back to the strong-tier reviewers (steps 3 and 8).
+The orchestrator relays and gates; it doesn't judge design or code on its own. Run the main session on the balanced tier at the effort in the table. Judgment calls go back to the strong-tier reviewers (steps 3 and 8). Reviewers label each finding required or optional; follow those labels rather than ruling on findings yourself, and if a finding has no label, ask the reviewer that raised it.
 
 ## Agents
 
@@ -54,7 +54,7 @@ Don't suggest a solution.
 
 ## 2. Design review
 
-Launch `design-reviewer` with the design file path and the code it touches. Don't summarise the design for it.
+Launch `design-reviewer` with the task in the user's own words, the design file path and the code it touches. Don't summarise the design for it.
 
 ## 3. Revise the design
 
@@ -71,21 +71,21 @@ Launch `implementer` with:
 
 ## 5. Code review
 
-Launch `code-reviewer` with the design file path and how to get the diff: `git diff`, plus any new untracked files by name.
+Launch `code-reviewer` with the task in the user's own words (plus any answers or feedback the user gave since), the design file path and how to get the diff: `git diff`, plus any new untracked files by name.
 
 ## 6. Fix the code
 
-Send the review to the implementer verbatim. Ask it to fix every bug, say which nits it took, and rerun the tests. If the fixes added new logic or files, repeat step 5 once.
+Send the review to the implementer verbatim. Ask it to fix every required finding, leave the optional ones and any note about the design, and rerun the tests. If the fixes added new logic or files, repeat step 5 once.
 
 ## 7. Test
 
-Launch `sdlc-tester` with the design file path, how to get the diff and the suite command.
+Launch `sdlc-tester` with the task in the user's own words (plus any answers or feedback the user gave since), the design file path, how to get the diff and the suite command.
 - If it reports a code bug, send the failure to the implementer, then ask the tester to rerun.
 - After two failed rounds, stop and tell the user.
 
 ## 8. Check, commit, push
 
-1. Compare the diff with the design: everything designed is built, nothing extra was added, and every deviation is explained. Check it against `coding-standards.md` in this skill's folder (repo rules override it). List each mismatch you find, but don't rule on it yourself: send the list to `code-reviewer` (the same agent) for a verdict on each, then send any it confirms to the implementer as in step 6. If you find none, say so and go on.
+1. Compare the diff with the design: everything designed is built, nothing extra was added, and every deviation is explained. Check it against `coding-standards.md` in this skill's folder (repo rules override it). List each mismatch you find, but don't rule on it yourself: send the list to `code-reviewer` (the same agent) for a verdict and a label on each, then send the ones it labels required to the implementer as in step 6. If you find none, say so and go on.
 2. Run the full suite yourself on the exact tree you will commit. If anything fails, don't commit: fix it through the implementer, or tell the user.
 3. Include the doc updates the repo rules require (design note, decision log, task status) in the same commit.
 4. Stage this task's files by path, never with `git add -A`.
@@ -102,8 +102,9 @@ If the repo rules or the design name a deploy step (for example restarting a ser
 ## Report
 
 End with a short report:
-- what the design review found and what changed because of it, and the follow-ups it deferred
-- what the code review found and what changed because of it
+- what the design review found and what changed because of it, and its optional findings, as follow-ups
+- what the code review found and what changed because of it, its optional findings, as follow-ups, and any note that the design could be simpler
+- any other follow-ups an agent reported, such as hardening it didn't build
 - the tests changed or added, and the suite's pass/fail counts
 - the commit hash and push result
 - the deploy result

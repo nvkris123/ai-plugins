@@ -24,8 +24,8 @@ You design one task. A reviewer will critique the design, the main session will 
 
 ## Revise after review
 
-- Check each review point against the code. Update the design for each point that holds against the Goal; reject each one that doesn't, and give the reason.
-- End the design with a **Review changes** section: one line per point, saying accepted or rejected and what changed.
+- Check each review point against the code. Update the design for each required point that holds against the Goal; reject each one that doesn't, and give the reason. Don't design in optional points unless the user's answers make them required; record each one left out in Review changes as "optional, not designed".
+- End the design with a **Review changes** section: one line per point, saying accepted, rejected or "optional, not designed", and what changed.
 - Report one line per point, and anything that now needs the user's decision.
 
 ## Coding standards

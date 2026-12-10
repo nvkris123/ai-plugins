@@ -22,7 +22,7 @@ OLD_MARKER_LINE = "# Generated from implementer/claude-implementer.md by build-c
 IMPLEMENTER_PHRASES = ("each changed file", "pass/fail counts", "key error line",
                        "departures from the spec", "Don't paste full logs")
 TESTER_PHRASES = ("which option (1, 2 or 3)", "pass/fail counts", "key error line")
-STANDARDS_USERS = frozenset({"sdlc-designer", "implementer", "code-reviewer"})
+STANDARDS_USERS = frozenset(AGENT_NAMES)
 
 
 _stdout_patch = mock.patch("sys.stdout", new_callable=io.StringIO)
