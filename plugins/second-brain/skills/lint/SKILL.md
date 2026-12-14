@@ -9,7 +9,7 @@ description: Health-check the wiki — link integrity, structure, graph health, 
 
 ## The short version
 
-- Six check groups: **links, structure, graph, content, readability, gaps**.
+- Six check groups: **links, structure, graph, content, readability, gaps**, plus **tables** when the brain has a `records/` folder.
 - Report findings grouped by severity; skip empty categories rather than padding.
 - Propose fixes; apply only on approval.
 - Append a `lint` entry to `wiki/log.md` when done.
@@ -20,6 +20,7 @@ description: Health-check the wiki — link integrity, structure, graph health, 
 ./
 ├── CLAUDE.md
 ├── raw/                        # immutable sources; never write here
+├── records/                    # optional: tables code appends (records/tables.json); never edit by hand
 └── wiki/
     ├── index.md                # catalog — always start here
     ├── log.md                  # append-only history
@@ -34,7 +35,8 @@ description: Health-check the wiki — link integrity, structure, graph health, 
 **Filing, in order:** is it a human → `people/`; is it your reading of one
 thing read → `sources/`; does it have something to do on it or an expiry → `desk/`;
 otherwise it goes loose in `wiki/`. **Never create a directory that isn't in the tree
-above** — no `concepts/`, `topics/`, `entities/`, or `synthesis/`.
+above** — no `concepts/`, `topics/`, `entities/`, or `synthesis/`. `records/` is
+created only by a brain's own migration, never by these skills.
 
 **Links:** prefixed for foldered pages (`[[people/x]]`, `[[sources/y]]`, `[[desk/z]]`),
 bare for root subject pages (`[[x]]`). Exact, case-sensitive filename match; pipe an
@@ -55,8 +57,8 @@ Replicate the Markdown server's resolution order: **exact path → walk up from 
 
 ## Structure
 
-- **S1** Frontmatter is valid: `kind` from the allowed set and on subject pages only, dates well-formed, every slug in `sources:` exists, `derived_from:` present whenever `derived: true`. **Flag any `type:` field** — it means an agent reintroduced a folder-duplicating field.
-- **S2** No directories outside the tree above. Flag and stop — do not reorganize on your own.
+- **S1** Frontmatter is valid: `kind` from the allowed set and on subject pages only, dates well-formed, every slug in `sources:` exists, `derived_from:` present whenever `derived: true` and every `records/<table>.csv` path in it exists. **Flag any `type:` field** — it means an agent reintroduced a folder-duplicating field.
+- **S2** No directories outside the tree above (`records/` is allowed). Flag and stop — do not reorganize on your own.
 - **S3** Every page appears in `index.md` exactly once, and no index entry points at a page that no longer exists.
 - **S4** Pages over ~400 lines — propose a split.
 - **S5** `assets/` contains no markdown; page folders contain no binaries.
@@ -72,7 +74,7 @@ Replicate the Markdown server's resolution order: **exact path → walk up from 
 - **C1** Contradictions between pages not recorded in a `## Contradictions` section.
 - **C2** Stale claims — a claim a newer source supersedes. Compare a page's `updated:` against the newest source that touches it.
 - **C3** Non-trivial claims with no citation.
-- **C4** Derived drift — for every page with `derived: true`, re-derive it from `derived_from:` and report divergence.
+- **C4** Derived drift — for every page with `derived: true`, re-derive it from `derived_from:` (pages and any `records/<table>.csv` tables) and report divergence.
 - **C5** Desk hygiene — desk pages past their `expires:` date or whose actions all read as complete. Propose moving them to `desk/archived/` **with `/second-brain:move`, never by hand**.
 
 ## Readability
@@ -93,9 +95,19 @@ The layering rules are not garnish — a correct page in the wrong shape is unus
 - **X2** Sources worth acquiring, or facts worth a web search.
 - **X3** Good follow-up questions to investigate.
 
+## Tables
+
+Only when the brain has a `records/` folder; otherwise skip every T check. Findings only, like every other check — never edit `records/`.
+
+- **T1** Every file in `records/` (besides `tables.json`) is in `records/tables.json`, and every catalog table has its file(s). For a `by_year` table, at least one year file or none yet is fine.
+- **T2** Each file's header row equals the catalog's `columns`.
+- **T3** Keys are unique within each table (the `key` columns).
+- **T4** Each table's `page` exists and mentions the table's path (`records/<table>.csv`).
+- **T5** (informational) A CSV under `wiki/assets/` that a note or the protected list says code owns is a candidate to move to `records/`.
+
 ## Reporting
 
-Group by severity: **broken** (L1-L6, S1-S3) first, then **drift** (C1-C5), then **shape** (R1-R7), then **opportunities** (G2, X1-X3). For each finding give the file, the problem in one line, and the proposed fix.
+Group by severity: **broken** (L1-L6, S1-S3, T1-T2) first, then **drift** (C1-C5, T3-T4), then **shape** (R1-R7), then **opportunities** (G2, T5, X1-X3). For each finding give the file, the problem in one line, and the proposed fix.
 
 Apply nothing until the user approves. Then append:
 

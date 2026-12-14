@@ -21,6 +21,7 @@ description: Answer a question against the wiki. Read index.md to find relevant 
 ./
 ├── CLAUDE.md
 ├── raw/                        # immutable sources; never write here
+├── records/                    # optional: tables code appends (records/tables.json); never edit by hand
 └── wiki/
     ├── index.md                # catalog — always start here
     ├── log.md                  # append-only history
@@ -35,7 +36,8 @@ description: Answer a question against the wiki. Read index.md to find relevant 
 **Filing, in order:** is it a human → `people/`; is it your reading of one
 thing read → `sources/`; does it have something to do on it or an expiry → `desk/`;
 otherwise it goes loose in `wiki/`. **Never create a directory that isn't in the tree
-above** — no `concepts/`, `topics/`, `entities/`, or `synthesis/`.
+above** — no `concepts/`, `topics/`, `entities/`, or `synthesis/`. `records/` is
+created only by a brain's own migration, never by these skills.
 
 **Links:** prefixed for foldered pages (`[[people/x]]`, `[[sources/y]]`, `[[desk/z]]`),
 bare for root subject pages (`[[x]]`). Exact, case-sensitive filename match; pipe an
@@ -47,6 +49,8 @@ wiki. No `![[transclusion]]`.
 **1. Read the index.** It's the catalog and it's cheap. Identify candidates.
 
 **2. Read the pages.** Follow wikilinks aggressively — the wiki is small and dense, so the cost is low. If wiki coverage is thin, fall back to the `raw/` original the source page points at, and cite it explicitly (`per raw/<filename>`).
+
+For a row or a number, read `records/tables.json` and then the table, and cite it as `per records/<table>.csv`; the meaning still comes from the wiki page.
 
 For questions touching 5+ pages, delegate the read pass to the **wiki-researcher** subagent to keep the main context clean.
 
@@ -68,7 +72,7 @@ Don't restage the derivation chain or list every page consulted. Lead with the a
 
 - File it as a **root subject page** if it's about a thing or a question.
 - File it under **`desk/`** if it has actions or an expiry.
-- Set `derived: true` and `derived_from: [...]` if an agent could rebuild it from other pages.
+- Set `derived: true` and `derived_from: [...]` if an agent could rebuild it from other pages; `derived_from:` may name `records/<table>.csv` as well as page slugs.
 - Update `wiki/index.md` and append a `query` entry to `wiki/log.md`.
 
 ## Chat answers are not wiki pages

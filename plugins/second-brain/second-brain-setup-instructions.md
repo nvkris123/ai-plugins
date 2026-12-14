@@ -42,14 +42,41 @@ The wiki keeps getting richer with every source I add and every question I ask.
             generic chatbot. We co-evolve it: when you discover a convention worth
             keeping, propose an edit rather than acting on it silently.
 
+OPTIONAL: records/. A brain may add a top-level records/ folder, beside raw/ and
+wiki/, later — only when it has a feed (a source that keeps arriving, such as bills
+or orders). A NEW brain is created with raw/ and wiki/ only; never create records/
+during setup. It is created by a brain's own migration, never by the plugin's skills.
+  - One CSV per table: UTF-8, a header row, RFC 4180 quoting, \n line ends. A table
+    marked `by_year` is split into records/<table>-<YYYY>.csv (YYYY = year of the
+    row's date column); any other table is records/<table>.csv.
+  - records/tables.json is the catalog: a JSON object keyed by table name.
+    Per table: `about` (one line), `page` (slug of the
+    wiki page explaining it), `columns` (in file order), `key` (columns that identify
+    a row), `date_column`, `writers` (who appends), `by_year` (bool). Example:
+    "utility-bills": {"about": "...", "page": "utility-bills", "columns": ["bill_number",
+    "bill_date", "amount", "source"], "key": ["bill_number"], "date_column": "bill_date",
+    "writers": ["a mail scan"], "by_year": false}
+  - Every row has a `source` column: where it came from (a mail subject and date
+    received, or the source page's slug for a bulk row).
+  - Rows are appended by code, never edited by an agent. A wrong row is fixed by hand
+    only when I ask, in its own commit that says why.
+  - No markdown in records/. Wiki pages carry the meaning, tables carry the rows. The
+    page named in `page` mentions each table's path in code format
+    (`records/utility-bills.csv`), not as a link or wikilink.
+  - Not a data file in raw/: a file in raw/ is a source filed once and never changed;
+    a table in records/ grows as its feed arrives.
+
 
 # Directory structure
 
-Use exactly this. Do not add subdirectories unless I explicitly tell you to.
+Use exactly this. Do not add subdirectories unless I explicitly tell you to. A new
+brain starts with raw/ and wiki/ only; records/ is created only by a brain's own
+migration, never during setup or by the plugin's skills.
 
   ./
   ├── CLAUDE.md for claude code, AGENTS.md for codex
   ├── raw/                       immutable sources; never write here
+  ├── records/                   optional: tables code appends (records/tables.json); never edit by hand
   └── wiki/
       ├── index.md               content catalog — every page, one-line summary
       ├── log.md                 append-only chronological record
@@ -118,7 +145,7 @@ than a misfiled page.
 page has a natural end date; lint uses it to propose archiving.
 
 `derived: true` means an agent could rebuild this page from scratch by reading the
-pages in `derived_from` — a calendar, an org chart, a timeline, a roll-up table.
+pages in `derived_from` (which may also name records/<table>.csv tables) — a calendar, an org chart, a timeline, a roll-up table.
 Lint re-derives these and reports drift; hand edits to them are a bug. Test: could I
 delete this and regenerate it losslessly?
 
@@ -257,11 +284,15 @@ read-heavy queries.
 5. Record contradictions rather than overwriting.
 6. Update index.md.
 7. Append an ingest entry to log.md.
+A source that is really a feed (a bill, an order) is a suggestion to add a feed to
+records/, not a wiki page of rows.
 
 ## /query <question>
 1. Read wiki/index.md first. Do not answer from memory.
 2. Identify and read the relevant pages.
-3. Answer with citations to the pages and sources you used.
+3. Answer with citations to the pages and sources you used. For a row or a number,
+   read records/tables.json and then the table, and cite it as `per records/<table>.csv`;
+   the meaning still comes from the wiki page.
 4. Answer in layers, the same way pages are written: the direct answer in one or two
    sentences first, then the supporting detail, then caveats. Don't restage the
    derivation chain or list every page you consulted, and don't cite as decoration —
@@ -297,10 +328,11 @@ has no slash):
 STRUCTURE:
   S1. Frontmatter is valid: required fields present, `kind` from the allowed set and
       present on subject pages only, dates well-formed, every slug in `sources:`
-      exists, `derived_from:` present whenever `derived: true`. Flag any `type:`
+      exists, `derived_from:` present whenever `derived: true` and every
+      records/<table>.csv path in it exists. Flag any `type:`
       field — it means an agent reintroduced a folder-duplicating field.
-  S2. No directories outside the specified structure. Flag any and stop — do not
-      reorganize on your own.
+  S2. No directories outside the specified structure (records/ is allowed). Flag
+      any and stop — do not reorganize on your own.
   S3. Every page appears in index.md exactly once, and no index entry points at a
       page that no longer exists.
   S4. Pages over ~400 lines — propose a split.
@@ -321,7 +353,8 @@ CONTENT:
       against the newest source that touches it.
   C3. Non-trivial claims with no citation.
   C4. Derived drift — for every page with `derived: true`, re-derive it from
-      `derived_from:` and report any divergence.
+      `derived_from:` (pages and any records/<table>.csv tables) and report any
+      divergence.
   C5. Desk hygiene — desk pages past their `expires:` date, or whose actions all read
       as complete. Propose moving them to desk/archived/ (with `/second-brain:move`,
       never by hand).
@@ -339,6 +372,17 @@ READABILITY (the layering rules in "# Page shape" — check these on every lint)
   R7. Pages that have grown into walls of text since they were written. Propose a
       re-layer, NOT a trim — moving detail down a layer or out to a linked page,
       never cutting facts.
+
+TABLES (only when the brain has a records/ folder; otherwise skip every T check.
+Findings only — never edit records/):
+  T1. Every file in records/ (besides tables.json) is in records/tables.json, and
+      every catalog table has its file(s). For a `by_year` table, at least one year
+      file or none yet is fine.
+  T2. Each file's header row equals the catalog's `columns`.
+  T3. Keys are unique within each table (the `key` columns).
+  T4. Each table's `page` exists and mentions the table's path (records/<table>.csv).
+  T5. (informational) A CSV under wiki/assets/ that a note or the protected list says
+      code owns is a candidate to move to records/.
 
 GAPS:
   X1. Questions the wiki raises but doesn't answer.
@@ -361,7 +405,7 @@ GAPS:
   claim, prefer the conversational fact (more recent, from me directly) but record
   both. Without this rule, everything learned in chat evaporates when the session
   ends.
-- Never modify raw/.
+- Never modify raw/ or records/.
 
 
 # Page shape — layered, skimmable, concept first
@@ -525,7 +569,7 @@ file. Below, `<marketplace-path>` means that folder's absolute path.
    Give `log.md` an `## [YYYY-MM-DD] note | brain created` entry recording what we
    decided in step 3.
 
-   Do not create any other directory. `people/`, `sources/`, and `desk/` appear the
+   Do not create any other directory (in particular not `records/`). `people/`, `sources/`, and `desk/` appear the
    first time a page actually belongs in one.
 
 Write CLAUDE.md for a reader who has never seen this document — it has to stand on

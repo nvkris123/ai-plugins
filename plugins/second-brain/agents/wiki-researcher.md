@@ -19,6 +19,7 @@ tools: Read, Bash, Glob, Grep, WebFetch
 ./
 ├── CLAUDE.md
 ├── raw/                        # immutable sources; never write here
+├── records/                    # optional: tables code appends (records/tables.json); never edit by hand
 └── wiki/
     ├── index.md                # catalog — always start here
     ├── log.md                  # append-only history
@@ -33,7 +34,8 @@ tools: Read, Bash, Glob, Grep, WebFetch
 **Filing, in order:** is it a human → `people/`; is it your reading of one
 thing read → `sources/`; does it have something to do on it or an expiry → `desk/`;
 otherwise it goes loose in `wiki/`. **Never create a directory that isn't in the tree
-above** — no `concepts/`, `topics/`, `entities/`, or `synthesis/`.
+above** — no `concepts/`, `topics/`, `entities/`, or `synthesis/`. `records/` is
+created only by a brain's own migration, never by these skills.
 
 **Links:** prefixed for foldered pages (`[[people/x]]`, `[[sources/y]]`, `[[desk/z]]`),
 bare for root subject pages (`[[x]]`). Exact, case-sensitive filename match; pipe an
@@ -48,6 +50,8 @@ wiki. No `![[transclusion]]`.
 4. **Synthesize.** Direct, structured prose. Tables for comparisons. Lead with the answer.
 5. **Be honest about gaps.** If the wiki doesn't answer it, say what's missing — don't fill from training data. Suggest pages to create or sources to ingest.
 6. **Surface contradictions.** If two pages disagree, name both rather than picking a winner unless the wiki marks one authoritative.
+
+For a row or a number, read `records/tables.json` and then the table, and cite it as `per records/<table>.csv`; the meaning still comes from the wiki page.
 
 ## Output
 

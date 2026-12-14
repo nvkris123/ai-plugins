@@ -24,6 +24,7 @@ description: Process a new source into the wiki. Read it, discuss takeaways with
 ./
 ├── CLAUDE.md
 ├── raw/                        # immutable sources; never write here
+├── records/                    # optional: tables code appends (records/tables.json); never edit by hand
 └── wiki/
     ├── index.md                # catalog — always start here
     ├── log.md                  # append-only history
@@ -38,7 +39,8 @@ description: Process a new source into the wiki. Read it, discuss takeaways with
 **Filing, in order:** is it a human → `people/`; is it your reading of one
 thing read → `sources/`; does it have something to do on it or an expiry → `desk/`;
 otherwise it goes loose in `wiki/`. **Never create a directory that isn't in the tree
-above** — no `concepts/`, `topics/`, `entities/`, or `synthesis/`.
+above** — no `concepts/`, `topics/`, `entities/`, or `synthesis/`. `records/` is
+created only by a brain's own migration, never by these skills.
 
 **Links:** prefixed for foldered pages (`[[people/x]]`, `[[sources/y]]`, `[[desk/z]]`),
 bare for root subject pages (`[[x]]`). Exact, case-sensitive filename match; pipe an
@@ -145,4 +147,5 @@ Source page written, N pages updated, M stubs created, contradictions flagged, s
 
 - If the source is sprawling, propose a focused ingest rather than a thin pass over everything.
 - Be honest about what the source doesn't cover — open questions feed `/lint`.
-- **Never edit `raw/`.**
+- **Never edit `raw/` or `records/`.**
+- A source that is really a feed (a bill, an order) is a suggestion to add a feed to `records/`, not a wiki page of rows.

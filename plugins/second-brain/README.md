@@ -127,6 +127,16 @@ works for reading; only this one renders wikilinks as links.
 Step 2 only. The brain keeps its existing `CLAUDE.md`; the plugin replaces
 whatever per-repo copies of the skills it had.
 
+## Optional: a `records/` layer
+
+A brain with a feed (a source that keeps arriving, such as bills or orders) can add a top-level `records/` folder beside `raw/` and `wiki/`. A new brain does not get one; the brain's own migration creates it, and these skills never do.
+
+- One CSV per table (UTF-8, a header row, RFC 4180 quoting); a `by_year` table splits into `records/<table>-<YYYY>.csv`, any other is `records/<table>.csv`.
+- `records/tables.json` is the catalog: per table `about`, `page`, `columns`, `key`, `date_column`, `writers`, `by_year`. Every row has a `source` column.
+- Code appends rows; an agent never edits `records/`. Wiki pages carry the meaning and name each table's path in code format.
+- `query` cites rows as `per records/<table>.csv`; `lint` checks the catalog, headers, keys, and pages in a **Tables** group (T1-T5), skipped when there is no `records/`. `derived_from:` may name a table.
+- Unlike a data file in `raw/` (filed once, never changed), a table grows as its feed arrives.
+
 ## Editing
 
 - **Local clone registered** (`directory` source): the install location **is** the working copy. Edit a `SKILL.md` and the next session picks it up — no reinstall, no cache to bust.
