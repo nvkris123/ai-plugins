@@ -57,7 +57,7 @@ Replicate the Markdown server's resolution order: **exact path → walk up from 
 
 ## Structure
 
-- **S1** Frontmatter is valid: `kind` from the allowed set and on subject pages only, dates well-formed, every slug in `sources:` exists, `derived_from:` present whenever `derived: true` and every `records/<table>.csv` path in it exists. **Flag any `type:` field** — it means an agent reintroduced a folder-duplicating field.
+- **S1** Frontmatter is valid: `kind` from the allowed set and on subject pages only, dates well-formed, every slug in `sources:` exists, `derived_from:` present whenever `derived: true` and every `records/` table path in it exists (the table's file is `records/<table>.csv` or, for a `by_year` table, `records/<table>-<YYYY>.csv`, so a year-split table is named by its year). **Flag any `type:` field** — it means an agent reintroduced a folder-duplicating field.
 - **S2** No directories outside the tree above (`records/` is allowed). Flag and stop — do not reorganize on your own.
 - **S3** Every page appears in `index.md` exactly once, and no index entry points at a page that no longer exists.
 - **S4** Pages over ~400 lines — propose a split.
@@ -74,7 +74,7 @@ Replicate the Markdown server's resolution order: **exact path → walk up from 
 - **C1** Contradictions between pages not recorded in a `## Contradictions` section.
 - **C2** Stale claims — a claim a newer source supersedes. Compare a page's `updated:` against the newest source that touches it.
 - **C3** Non-trivial claims with no citation.
-- **C4** Derived drift — for every page with `derived: true`, re-derive it from `derived_from:` (pages and any `records/<table>.csv` tables) and report divergence.
+- **C4** Derived drift — for every page with `derived: true`, re-derive it from `derived_from:` (pages and any `records/` tables) and report divergence.
 - **C5** Desk hygiene — desk pages past their `expires:` date or whose actions all read as complete. Propose moving them to `desk/archived/` **with `/second-brain:move`, never by hand**.
 
 ## Readability
@@ -99,11 +99,11 @@ The layering rules are not garnish — a correct page in the wrong shape is unus
 
 Only when the brain has a `records/` folder; otherwise skip every T check. Findings only, like every other check — never edit `records/`.
 
-- **T1** Every file in `records/` (besides `tables.json`) is in `records/tables.json`, and every catalog table has its file(s). For a `by_year` table, at least one year file or none yet is fine.
+- **T1** Every file in `records/` (besides `tables.json`) is listed in the catalog (for a `by_year` table, a file named `<table>-<YYYY>.csv`). A catalog table with no file yet is fine, because the file is created by the table's first append.
 - **T2** Each file's header row equals the catalog's `columns`.
 - **T3** Keys are unique within each table (the `key` columns).
-- **T4** Each table's `page` exists and mentions the table's path (`records/<table>.csv`).
-- **T5** (informational) A CSV under `wiki/assets/` that a note or the protected list says code owns is a candidate to move to `records/`.
+- **T4** Each table's `page` exists and mentions the table's path (`records/<table>.csv` or, for a `by_year` table, `records/<table>-<YYYY>.csv`; the `records/<table>` stem also counts).
+- **T5** (informational) A CSV under `wiki/assets/` that code, not an agent, writes is a candidate to move to `records/`.
 
 ## Reporting
 

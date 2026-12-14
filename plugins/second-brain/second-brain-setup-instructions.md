@@ -69,9 +69,7 @@ during setup. It is created by a brain's own migration, never by the plugin's sk
 
 # Directory structure
 
-Use exactly this. Do not add subdirectories unless I explicitly tell you to. A new
-brain starts with raw/ and wiki/ only; records/ is created only by a brain's own
-migration, never during setup or by the plugin's skills.
+Use exactly this. Do not add subdirectories unless I explicitly tell you to.
 
   ./
   ├── CLAUDE.md for claude code, AGENTS.md for codex
@@ -128,7 +126,7 @@ FRONTMATTER. Every wiki page carries:
   sources: [source-slug, ...]        # omit on source pages
   aliases: [other names]             # optional
   derived: true                      # optional — see below
-  derived_from: [page-slug, ...]     # required when derived: true
+  derived_from: [page-slug or records/<table>.csv, ...]   # required when derived: true
   expires: YYYY-MM-DD                # optional, desk pages only
   sensitive: true                    # optional
   ---
@@ -145,7 +143,7 @@ than a misfiled page.
 page has a natural end date; lint uses it to propose archiving.
 
 `derived: true` means an agent could rebuild this page from scratch by reading the
-pages in `derived_from` (which may also name records/<table>.csv tables) — a calendar, an org chart, a timeline, a roll-up table.
+pages in `derived_from` (which may also name records/ tables) — a calendar, an org chart, a timeline, a roll-up table.
 Lint re-derives these and reports drift; hand edits to them are a bug. Test: could I
 delete this and regenerate it losslessly?
 
@@ -290,7 +288,7 @@ records/, not a wiki page of rows.
 ## /query <question>
 1. Read wiki/index.md first. Do not answer from memory.
 2. Identify and read the relevant pages.
-3. Answer with citations to the pages and sources you used. For a row or a number,
+3. Answer with citations to the pages and sources you used. If the brain has a records/ folder, for a row or a number,
    read records/tables.json and then the table, and cite it as `per records/<table>.csv`;
    the meaning still comes from the wiki page.
 4. Answer in layers, the same way pages are written: the direct answer in one or two
@@ -329,7 +327,9 @@ STRUCTURE:
   S1. Frontmatter is valid: required fields present, `kind` from the allowed set and
       present on subject pages only, dates well-formed, every slug in `sources:`
       exists, `derived_from:` present whenever `derived: true` and every
-      records/<table>.csv path in it exists. Flag any `type:`
+      records/ table path in it exists (the table's file is records/<table>.csv or, for a
+      `by_year` table, records/<table>-<YYYY>.csv, so a year-split table is named by its
+      year). Flag any `type:`
       field — it means an agent reintroduced a folder-duplicating field.
   S2. No directories outside the specified structure (records/ is allowed). Flag
       any and stop — do not reorganize on your own.
@@ -353,7 +353,7 @@ CONTENT:
       against the newest source that touches it.
   C3. Non-trivial claims with no citation.
   C4. Derived drift — for every page with `derived: true`, re-derive it from
-      `derived_from:` (pages and any records/<table>.csv tables) and report any
+      `derived_from:` (pages and any records/ tables) and report any
       divergence.
   C5. Desk hygiene — desk pages past their `expires:` date, or whose actions all read
       as complete. Propose moving them to desk/archived/ (with `/second-brain:move`,
@@ -375,14 +375,15 @@ READABILITY (the layering rules in "# Page shape" — check these on every lint)
 
 TABLES (only when the brain has a records/ folder; otherwise skip every T check.
 Findings only — never edit records/):
-  T1. Every file in records/ (besides tables.json) is in records/tables.json, and
-      every catalog table has its file(s). For a `by_year` table, at least one year
-      file or none yet is fine.
+  T1. Every file in records/ (besides tables.json) is listed in the catalog (for a
+      `by_year` table, a file named <table>-<YYYY>.csv). A catalog table with no file
+      yet is fine, because the file is created by the table's first append.
   T2. Each file's header row equals the catalog's `columns`.
   T3. Keys are unique within each table (the `key` columns).
-  T4. Each table's `page` exists and mentions the table's path (records/<table>.csv).
-  T5. (informational) A CSV under wiki/assets/ that a note or the protected list says
-      code owns is a candidate to move to records/.
+  T4. Each table's `page` exists and mentions the table's path (records/<table>.csv or, for a
+      `by_year` table, records/<table>-<YYYY>.csv; the records/<table> stem also counts).
+  T5. (informational) A CSV under wiki/assets/ that code, not an agent, writes
+      is a candidate to move to records/.
 
 GAPS:
   X1. Questions the wiki raises but doesn't answer.

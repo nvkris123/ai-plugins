@@ -50,7 +50,7 @@ wiki. No `![[transclusion]]`.
 
 **2. Read the pages.** Follow wikilinks aggressively — the wiki is small and dense, so the cost is low. If wiki coverage is thin, fall back to the `raw/` original the source page points at, and cite it explicitly (`per raw/<filename>`).
 
-For a row or a number, read `records/tables.json` and then the table, and cite it as `per records/<table>.csv`; the meaning still comes from the wiki page.
+If the brain has a `records/` folder, for a row or a number, read `records/tables.json` and then the table, and cite it as `per records/<table>.csv`; the meaning still comes from the wiki page.
 
 For questions touching 5+ pages, delegate the read pass to the **wiki-researcher** subagent to keep the main context clean.
 

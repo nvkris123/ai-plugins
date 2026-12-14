@@ -51,7 +51,7 @@ wiki. No `![[transclusion]]`.
 5. **Be honest about gaps.** If the wiki doesn't answer it, say what's missing — don't fill from training data. Suggest pages to create or sources to ingest.
 6. **Surface contradictions.** If two pages disagree, name both rather than picking a winner unless the wiki marks one authoritative.
 
-For a row or a number, read `records/tables.json` and then the table, and cite it as `per records/<table>.csv`; the meaning still comes from the wiki page.
+If the brain has a `records/` folder, for a row or a number, read `records/tables.json` and then the table, and cite it as `per records/<table>.csv`; the meaning still comes from the wiki page.
 
 ## Output
 
