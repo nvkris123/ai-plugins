@@ -23,9 +23,9 @@ Antigravity models by tier:
 |---|---|---|---|---|
 | 1, 3 | `sdlc-designer` | `sdlc:sdlc-designer`, `opus`, high | `gpt-6.2-sol`, high | `pro` |
 | 2, 3 | `design-reviewer` | `sdlc:design-reviewer`, `opus`, high | `gpt-6.2-sol`, high | `pro` |
-| 4, 6 | `implementer` | `sdlc:implementer`, `sonnet`, high | `gpt-6.1-terra`, high | `inherit` |
+| 4, 6 | `implementer` | `sdlc:implementer`, `sonnet`, high | `gpt-6.2-sol`, high | `inherit` |
 | 5, 8 | `code-reviewer` | `sdlc:code-reviewer`, `opus`, high | `gpt-6.2-sol`, high | `pro` |
-| 7 | `sdlc-tester` | `sdlc:sdlc-tester`, `sonnet`, medium | `gpt-6.1-terra`, medium | `inherit` |
+| 7 | `sdlc-tester` | `sdlc:sdlc-tester`, `sonnet`, medium | `gpt-6.2-sol`, high | `inherit` |
 <!-- END GENERATED: agents -->
 
 - **Claude Code:** launch with `Agent` using the table's `subagent_type` (the `sdlc:` prefix is required; the steps below use bare names), `model`, `effort`, and `run_in_background: false`. Send feedback with `SendMessage` to the agent's id; if it's deferred, load it with ToolSearch `select:SendMessage`.

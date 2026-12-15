@@ -27,9 +27,11 @@ antigravity_label = "Gemini 4 Hydrogen or Claude Sonnet 5.5"
 # One table per agent; the table order is the order of the generated table.
 #   steps             SDLC steps the agent runs in (shown in the skill's table)
 #   tier              strong or balanced
-#   effort            reasoning effort on every host
+#   effort            default reasoning effort
+#   codex_tier        optional; overrides tier for Codex, including cxo-sdlc
+#   codex_effort      optional; overrides effort for Codex, including cxo-sdlc
 #   cxo_host          which host the cxo-sdlc skill runs this seat on: claude or codex
-#   cxo_effort        optional; effort for the Codex seat in cxo-sdlc, when it differs
+#   cxo_effort        optional; overrides Codex effort for cxo-sdlc only
 #   antigravity_tools tool grants in the Antigravity agent file
 [agents.sdlc-designer]
 steps = "1, 3"
@@ -49,6 +51,7 @@ antigravity_tools = ["read_file", "run_command", "manage_task"]
 steps = "4, 6"
 tier = "balanced"
 effort = "high"
+codex_tier = "strong"
 cxo_host = "codex"
 antigravity_tools = ["read_file", "write_file", "edit_file", "run_command", "manage_task"]
 
@@ -63,6 +66,7 @@ antigravity_tools = ["read_file", "run_command", "manage_task"]
 steps = "7"
 tier = "balanced"
 effort = "medium"
+codex_tier = "strong"
+codex_effort = "high"
 cxo_host = "codex"
-cxo_effort = "high"
 antigravity_tools = ["read_file", "write_file", "edit_file", "run_command", "manage_task"]

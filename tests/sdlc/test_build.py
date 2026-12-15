@@ -120,11 +120,17 @@ class GeneratedFilesTest(unittest.TestCase):
         for name in AGENT_NAMES:
             self.assertIn(f"`sdlc:{name}`", skill)
 
-    def test_cxo_tester_effort_differs_from_codex_role(self):
-        cxo = (CXO_SKILL / "roles" / "sdlc-tester.toml").read_text()
-        codex = (SDLC_ROOT / "codex" / "agents" / "sdlc-tester.toml").read_text()
-        self.assertIn('model_reasoning_effort = "high"', cxo)
-        self.assertIn('model_reasoning_effort = "medium"', codex)
+    def test_implementer_and_tester_use_strong_codex_with_high_effort(self):
+        cfg = build.load_config(SDLC_ROOT / "src" / "config.toml")
+        for name, claude_effort in (("implementer", "high"), ("sdlc-tester", "medium")):
+            for roles_dir in (SDLC_ROOT / "codex" / "agents", CXO_SKILL / "roles"):
+                with self.subTest(agent=name, roles_dir=roles_dir):
+                    role = build.tomllib.loads((roles_dir / f"{name}.toml").read_text())
+                    self.assertEqual(role["model"], cfg.tiers[build.Tier.STRONG].codex)
+                    self.assertEqual(role["model_reasoning_effort"], "high")
+            claude = (SDLC_ROOT / "agents" / f"{name}.md").read_text().split("---", 2)[1]
+            self.assertIn(f"model: {cfg.tiers[build.Tier.BALANCED].claude}", claude.splitlines())
+            self.assertIn(f"effort: {claude_effort}", claude.splitlines())
 
     def test_cxo_roles_exist_only_for_codex_seats(self):
         roles = {p.stem for p in (CXO_SKILL / "roles").glob("*.toml")}

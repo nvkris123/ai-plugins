@@ -96,6 +96,8 @@ class AgentConfig:
     steps: str
     tier: Tier
     effort: Effort
+    codex_tier: Tier
+    codex_effort: Effort
     cxo_host: Host
     cxo_effort: Effort | None
     antigravity_tools: tuple[str, ...]
@@ -155,7 +157,8 @@ def _no_extra_keys(table: Mapping, allowed: frozenset[str], where: str, source: 
 
 TIER_KEYS = frozenset({"claude", "codex", "antigravity", "antigravity_label"})
 AGENT_KEYS = frozenset(
-    {"steps", "tier", "effort", "cxo_host", "cxo_effort", "antigravity_tools"}
+    {"steps", "tier", "effort", "codex_tier", "codex_effort", "cxo_host", "cxo_effort",
+     "antigravity_tools"}
 )
 
 
@@ -185,11 +188,19 @@ def _load_agent(name: str, table: Mapping, source: Path) -> AgentConfig:
     cxo_effort = (
         _member(Effort, table, "cxo_effort", where, source) if "cxo_effort" in table else None
     )
+    tier = _member(Tier, table, "tier", where, source)
+    effort = _member(Effort, table, "effort", where, source)
+    codex_tier = _member(Tier, table, "codex_tier", where, source) if "codex_tier" in table else tier
+    codex_effort = (
+        _member(Effort, table, "codex_effort", where, source) if "codex_effort" in table else effort
+    )
     return AgentConfig(
         name=name,
         steps=_text(table, "steps", where, source),
-        tier=_member(Tier, table, "tier", where, source),
-        effort=_member(Effort, table, "effort", where, source),
+        tier=tier,
+        effort=effort,
+        codex_tier=codex_tier,
+        codex_effort=codex_effort,
         cxo_host=_member(Host, table, "cxo_host", where, source),
         cxo_effort=cxo_effort,
         antigravity_tools=tuple(tools),
@@ -315,9 +326,10 @@ def render_sdlc_block(cfg: BuildConfig) -> str:
     ]
     for agent in cfg.agents:
         models = cfg.tiers[agent.tier]
+        codex_model = cfg.tiers[agent.codex_tier].codex
         lines.append(
             f"| {agent.steps} | `{agent.name}` | `{PLUGIN_NAME}:{agent.name}`, `{models.claude}`, {agent.effort} "
-            f"| `{models.codex}`, {agent.effort} | `{models.antigravity}` |"
+            f"| `{codex_model}`, {agent.codex_effort} | `{models.antigravity}` |"
         )
     return "\n".join(lines)
 
@@ -325,12 +337,13 @@ def render_sdlc_block(cfg: BuildConfig) -> str:
 def render_cxo_block(cfg: BuildConfig) -> str:
     lines = ["| Steps | Agent | Runs on | Launch |", "|---|---|---|---|"]
     for agent in cfg.agents:
-        models = cfg.tiers[agent.tier]
         if agent.cxo_host is Host.CODEX:
-            effort = agent.cxo_effort or agent.effort
-            runs_on, launch = f"Codex, `{models.codex}`, {effort}", "`codex-role.py`"
+            codex_model = cfg.tiers[agent.codex_tier].codex
+            effort = agent.cxo_effort or agent.codex_effort
+            runs_on, launch = f"Codex, `{codex_model}`, {effort}", "`codex-role.py`"
         else:
-            runs_on = f"Claude Code, `{PLUGIN_NAME}:{agent.name}`, `{models.claude}`, {agent.effort}"
+            claude_model = cfg.tiers[agent.tier].claude
+            runs_on = f"Claude Code, `{PLUGIN_NAME}:{agent.name}`, `{claude_model}`, {agent.effort}"
             launch = "`Agent`"
         lines.append(f"| {agent.steps} | `{agent.name}` | {runs_on} | {launch} |")
     return "\n".join(lines)
@@ -369,16 +382,17 @@ def _agent_outputs(plugin_root: Path, cxo_roles: Path, cfg: BuildConfig, standar
     outputs: dict[Path, str] = {}
     for agent in cfg.agents:
         src, models = sources[agent.name], cfg.tiers[agent.tier]
+        codex_model = cfg.tiers[agent.codex_tier].codex
         body = expand_standards(src, standards)
         outputs[plugin_root / "agents" / f"{agent.name}.md"] = render_claude_agent(
             src, body, models.claude, agent.effort)
         outputs[plugin_root / "codex" / "agents" / f"{agent.name}.toml"] = render_codex_role(
-            src, body, models.codex, agent.effort)
+            src, body, codex_model, agent.codex_effort)
         outputs[plugin_root / "antigravity" / "agents" / f"{agent.name}.md"] = render_antigravity_agent(
             src, body, agent.antigravity_tools)
         if agent.cxo_host is Host.CODEX:
             outputs[cxo_roles / f"{agent.name}.toml"] = render_codex_role(
-                src, body, models.codex, agent.cxo_effort or agent.effort)
+                src, body, codex_model, agent.cxo_effort or agent.codex_effort)
     return outputs
 
 

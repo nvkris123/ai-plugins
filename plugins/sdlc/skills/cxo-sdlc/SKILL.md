@@ -15,9 +15,9 @@ The same process as the `sdlc` skill, with a different agent in each seat. Load 
 |---|---|---|---|
 | 1, 3 | `sdlc-designer` | Codex, `gpt-6.2-sol`, high | `codex-role.py` |
 | 2, 3 | `design-reviewer` | Claude Code, `sdlc:design-reviewer`, `opus`, high | `Agent` |
-| 4, 6 | `implementer` | Codex, `gpt-6.1-terra`, high | `codex-role.py` |
+| 4, 6 | `implementer` | Codex, `gpt-6.2-sol`, high | `codex-role.py` |
 | 5, 8 | `code-reviewer` | Claude Code, `sdlc:code-reviewer`, `opus`, high | `Agent` |
-| 7 | `sdlc-tester` | Codex, `gpt-6.1-terra`, high | `codex-role.py` |
+| 7 | `sdlc-tester` | Codex, `gpt-6.2-sol`, high | `codex-role.py` |
 <!-- END GENERATED: seats -->
 
 - **Claude agents:** launch them exactly as the `sdlc` skill says for Claude Code.
