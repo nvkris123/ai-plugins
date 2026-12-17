@@ -8,12 +8,13 @@ argument-hint: <task description>
 
 You orchestrate from the main session, because subagents can't spawn subagents. Run the steps in order and wait for each agent to finish before starting the next. The task is the user's request (`$ARGUMENTS` in Claude Code).
 
-The orchestrator relays and gates; it doesn't judge design or code on its own. Run the main session on the balanced tier at the effort in the table. Judgment calls go back to the strong-tier reviewers (steps 3 and 8). Reviewers label each finding required or optional; follow those labels rather than ruling on findings yourself, and if a finding has no label, ask the reviewer that raised it.
+The orchestrator relays and gates; it doesn't judge design or code on its own. Run the main session on the balanced tier at the effort in the table. Judgment calls go back to the reviewers (steps 3 and 8). Reviewers label each finding required or optional; follow those labels rather than ruling on findings yourself, and if a finding has no label, ask the reviewer that raised it.
 
 ## Agents
 
 <!-- BEGIN GENERATED: agents (edit src/config.toml, then run scripts/sdlc_build.py) -->
 Antigravity models by tier:
+- **design:** Antigravity `pro` (Argon).
 - **strong:** Antigravity `pro` (Argon).
 - **balanced:** Antigravity `inherit` (Gemini 4 Hydrogen or Claude Sonnet 5.5; `inherit` runs on the main session's model and effort).
 
@@ -21,15 +22,15 @@ Antigravity models by tier:
 
 | Steps | Agent | Claude Code (subagent_type, model, effort) | Codex (model, effort) | Antigravity (Model) |
 |---|---|---|---|---|
-| 1, 3 | `sdlc-designer` | `sdlc:sdlc-designer`, `opus`, high | `gpt-6.2-sol`, high | `pro` |
-| 2, 3 | `design-reviewer` | `sdlc:design-reviewer`, `opus`, high | `gpt-6.2-sol`, high | `pro` |
+| 1, 3 | `sdlc-designer` | `sdlc:sdlc-designer`, `opus`, high | `gpt-6.3-astra`, high | `pro` |
+| 2, 3 | `design-reviewer` | `sdlc:design-reviewer`, `opus`, high | `gpt-6.3-astra`, high | `pro` |
 | 4, 6 | `implementer` | `sdlc:implementer`, `sonnet`, high | `gpt-6.2-sol`, high | `inherit` |
 | 5, 8 | `code-reviewer` | `sdlc:code-reviewer`, `opus`, high | `gpt-6.2-sol`, high | `pro` |
 | 7 | `sdlc-tester` | `sdlc:sdlc-tester`, `sonnet`, medium | `gpt-6.2-sol`, high | `inherit` |
 <!-- END GENERATED: agents -->
 
 - **Claude Code:** launch with `Agent` using the table's `subagent_type` (the `sdlc:` prefix is required; the steps below use bare names), `model`, `effort`, and `run_in_background: false`. Send feedback with `SendMessage` to the agent's id; if it's deferred, load it with ToolSearch `select:SendMessage`.
-- **Codex:** launch with `spawn_agent` (`agent_type` is the Agent column; fresh context: `fork_context: false`, or `fork_turns: "none"` on multi-agent v2), then `wait_agent` with a long timeout. The role file (`$CODEX_HOME/agents/<agent>.toml`) sets the model and effort, so don't override them. If `spawn_agent` lists none of these roles, stop and tell the user to run the plugin's `scripts/sdlc_build.py install-codex`. Send feedback with `send_input` and then `wait_agent`; if the agent was closed, `resume_agent` it first. `close_agent` each agent after its last step (`code-reviewer` after step 8).
+- **Codex:** launch with `spawn_agent` (`agent_type` is the Agent column; fresh context: `fork_context: false`, or `fork_turns: "none"` on multi-agent v2), then `wait_agent` with a long timeout. The role file (`$CODEX_HOME/agents/<agent>.toml`) sets the model and effort, so don't override them. If `spawn_agent` lists none of these roles, stop and tell the user to run the plugin's `scripts/sdlc_build.py install-codex`. On multi-agent v2, use `followup_task` to resume the same agent and `wait_agent` for its result. On older hosts, use `send_input` and `wait_agent`, resuming the agent first if necessary. Keep both design agents available until they agree. Close agents after their last step if the host supports it.
 - **Antigravity:** run the main session on a balanced-tier model, so the balanced agents run on it; the designer and both reviewers use the strong tier's `Model`. Launch each agent with `invoke_subagent` (`TypeName` is the Agent column, `Role`, `Prompt`, `Model` from the table), then end your turn and wait for its completion message (don't poll). Send feedback in steps 3, 6, 7 and 8 with `send_message` (`Recipient: <conversationId>`, `Message`) to resume the same subagent.
 
 Feedback always goes back to the agent that did the work, never to a new one. Questions for a verdict (steps 3 and 8) go back to the reviewer that raised the point, or that reviewed that stage.
@@ -54,14 +55,15 @@ Don't suggest a solution.
 
 ## 2. Design review
 
-Launch `design-reviewer` with the task in the user's own words, the design file path and the code it touches. Don't summarise the design for it.
+Launch `design-reviewer` with the task in the user's own words, the design file path and the code it touches. Don't summarise the design for it. Ask for an explicit verdict on the current document and any required or optional findings.
 
-## 3. Revise the design
+Run the review and revision loop below even when the user asks for design and review only. In that case, finish with the agreed design and any requested handoff, such as saving artifacts, queuing or committing the design. Skip implementation and deployment.
 
-Ask the user any open questions in the review, then send the review and the answers to the designer verbatim. Forward any critique or feedback the user gives the same way, verbatim. Then read the revised design, including its "Review changes" section.
-- If the revision added new components or state, have `design-reviewer` check it once. Ask the user before any further review round.
-- If it rejected a review point, don't decide who is right yourself. Send the point and the designer's reason to `design-reviewer` (the same agent) and ask for a verdict: accept the rejection, or insist with a reason. If it insists, send that to the designer verbatim. One round; if they still disagree, ask the user.
-- If the disagreement is a product decision, ask the user.
+## 3. Revise the design until both agents agree
+
+1. Send the review, user feedback and any answers verbatim to the same designer. Have the designer check each finding against the task and code, revise the document, and explain any disagreement with evidence. Read the revision and its cumulative **Review changes**. Keep optional suggestions as follow-ups unless the user adopts them.
+2. Send the designer's reply verbatim and the current document back to the same reviewer. Ask it to verify fixes, rule on disputed findings and check new changes. Relay its verdict to the designer. Repeat for every remaining required finding or substantive change. If the first review is clean, confirm the designer agrees without requiring an empty edit.
+3. Proceed only when both agree on the same revision, the reviewer explicitly clears it and no required finding is open. The orchestrator never settles a disputed finding. If a product decision belongs to the user, or the same disagreement recurs without new evidence or a plausible next check, ask the user the specific question and resume the pair with the answer.
 
 ## 4. Implement
 

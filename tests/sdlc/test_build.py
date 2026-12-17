@@ -175,23 +175,28 @@ class ModelBumpTest(unittest.TestCase):
     def test_sentinels_reach_every_output_and_old_values_vanish(self):
         cfg = build.load_config(SDLC_ROOT / "src" / "config.toml")
         old = (cfg.tiers[build.Tier.STRONG].claude, cfg.tiers[build.Tier.STRONG].codex,
-               cfg.tiers[build.Tier.BALANCED].antigravity_label)
+               cfg.tiers[build.Tier.BALANCED].antigravity_label, cfg.tiers[build.Tier.DESIGN].codex)
         with tempfile.TemporaryDirectory() as tmp:
             plugins = copy_plugins(Path(tmp))
             config = plugins / "sdlc" / "src" / "config.toml"
             text = config.read_text()
-            for value, sentinel in zip(old, ("ZZCLAUDE", "ZZCODEX", "ZZLABEL")):
-                self.assertEqual(text.count(f'"{value}"'), 1)
+            for value, sentinel in zip(old, ("ZZCLAUDE", "ZZCODEX", "ZZLABEL", "ZZDESIGN")):
+                self.assertIn(f'"{value}"', text)
                 text = text.replace(f'"{value}"', f'"{sentinel}"')
             config.write_text(text)
             build.build(plugins)
             self.assertEqual(build.stale_outputs(plugins), [])
             self.assertIn("model: ZZCLAUDE", (plugins / "sdlc" / "agents" / "sdlc-designer.md").read_text())
             self.assertIn('model = "ZZCODEX"', (plugins / "sdlc" / "codex" / "agents" / "code-reviewer.toml").read_text())
-            self.assertIn('model = "ZZCODEX"', (plugins / "sdlc" / "skills" / "cxo-sdlc" / "roles" / "sdlc-designer.toml").read_text())
+            for folder in (plugins / "sdlc" / "codex", plugins / "sdlc" / "skills" / "cxo-sdlc"):
+                roles = folder / ("agents" if folder.name == "codex" else "roles")
+                for role in roles.glob("*.toml"):
+                    expected = "ZZDESIGN" if role.stem in {"sdlc-designer", "design-reviewer"} else "ZZCODEX"
+                    self.assertEqual(build.tomllib.loads(role.read_text())["model"], expected, role)
             for block_file in (plugins / "sdlc" / "skills" / "sdlc" / "SKILL.md",
                                plugins / "sdlc" / "skills" / "cxo-sdlc" / "SKILL.md"):
                 self.assertIn("ZZCODEX", block_file.read_text())
+                self.assertIn("ZZDESIGN", block_file.read_text())
             self.assertIn("ZZLABEL", (plugins / "sdlc" / "skills" / "sdlc" / "SKILL.md").read_text())
             for path in plugins.rglob("*"):
                 if not path.is_file():

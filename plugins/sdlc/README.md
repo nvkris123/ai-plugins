@@ -5,9 +5,10 @@
 ## The short version
 
 - The skill `sdlc` is the orchestrator. It relays between agents and gates each step; it doesn't judge design or code itself.
+- The same designer and reviewer iterate until they agree on the current document. Required findings block implementation. Optional suggestions remain follow-ups. A design-only request stops after that agreement.
 - Five agents do the work: `sdlc-designer`, `design-reviewer`, `implementer`, `code-reviewer`, `sdlc-tester`. Reviewers are read-only.
 - Invoke it by saying "use SDLC" (for example "use SDLC and execute the task"), or by calling the skill directly. It is never used for an ordinary build request.
-- Every model and effort choice lives in [`src/config.toml`](src/config.toml), as a **strong** tier (design and reviews) and a **balanced** tier (implementing and testing). Nothing else names a model.
+- Every model and effort choice lives in [`src/config.toml`](src/config.toml), including the **design** tier used by the two Codex design roles. Other roles retain their own tier and effort settings.
 - The agents follow the repo's own `CLAUDE.md` or `AGENTS.md` first. The coding standards in [`skills/sdlc/coding-standards.md`](skills/sdlc/coding-standards.md) are defaults that a repo's rules override.
 
 ## Install

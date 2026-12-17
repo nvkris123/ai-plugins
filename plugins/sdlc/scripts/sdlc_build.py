@@ -65,6 +65,7 @@ EXIT_USAGE = 2
 
 
 class Tier(StrEnum):
+    DESIGN = "design"
     STRONG = "strong"
     BALANCED = "balanced"
 

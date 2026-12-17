@@ -13,7 +13,7 @@ The same process as the `sdlc` skill, with a different agent in each seat. Load 
 <!-- BEGIN GENERATED: seats (edit src/config.toml, then run scripts/sdlc_build.py) -->
 | Steps | Agent | Runs on | Launch |
 |---|---|---|---|
-| 1, 3 | `sdlc-designer` | Codex, `gpt-6.2-sol`, high | `codex-role.py` |
+| 1, 3 | `sdlc-designer` | Codex, `gpt-6.3-astra`, high | `codex-role.py` |
 | 2, 3 | `design-reviewer` | Claude Code, `sdlc:design-reviewer`, `opus`, high | `Agent` |
 | 4, 6 | `implementer` | Codex, `gpt-6.2-sol`, high | `codex-role.py` |
 | 5, 8 | `code-reviewer` | Claude Code, `sdlc:code-reviewer`, `opus`, high | `Agent` |

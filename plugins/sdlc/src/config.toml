@@ -12,6 +12,12 @@ effort = "high"
 #   codex             Codex model id
 #   antigravity       value of the Antigravity subagent Model selector
 #   antigravity_label what to pick in Antigravity's UI for the main session
+[tiers.design]
+claude = "opus"
+codex = "gpt-6.3-astra"
+antigravity = "pro"
+antigravity_label = "Argon"
+
 [tiers.strong]
 claude = "opus"
 codex = "gpt-6.2-sol"
@@ -34,6 +40,7 @@ antigravity_label = "Gemini 4 Hydrogen or Claude Sonnet 5.5"
 #   cxo_effort        optional; overrides Codex effort for cxo-sdlc only
 #   antigravity_tools tool grants in the Antigravity agent file
 [agents.sdlc-designer]
+codex_tier = "design"
 steps = "1, 3"
 tier = "strong"
 effort = "high"
@@ -41,6 +48,7 @@ cxo_host = "codex"
 antigravity_tools = ["read_file", "write_file", "edit_file", "run_command", "manage_task", "search_web"]
 
 [agents.design-reviewer]
+codex_tier = "design"
 steps = "2, 3"
 tier = "strong"
 effort = "high"
