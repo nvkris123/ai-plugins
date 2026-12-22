@@ -1,7 +1,8 @@
 I am setting up this folder to be my second brain repo (for all information on .....).
 You are going to act as my second brain agent.
 
-Your task at the end of this document is to write the CLAUDE.md for this repo.
+Your task at the end of this document is to write the project instructions for
+this brain (`CLAUDE.md` for Claude Code, `AGENTS.md` for Codex, or both).
 Read the whole thing first.
 
 STANDING RULE — ASK, DON'T INVENT.
@@ -266,9 +267,11 @@ agents, and scripts used to be copied into every brain and the copies drifted ap
 consolidating them into the plugin was deliberate. The only other per-brain Claude
 configuration is `.claude/settings.json`, which enables the plugin.
 
-The specifications below are here so CLAUDE.md can say *what* each operation does,
+The specifications below are here so the project instructions can say *what* each operation does,
 and so you can tell when one has gone wrong. The procedures themselves come from the
-plugin. Reference them in CLAUDE.md by their namespaced command names —
+plugin. In Codex, reference the installed skills by name
+(`$second-brain:ingest`, `$second-brain:query`, `$second-brain:lint`,
+`$second-brain:move`). In Claude Code use
 `/second-brain:ingest`, `/second-brain:query`, `/second-brain:lint`,
 `/second-brain:move` — and name the `second-brain:wiki-researcher` subagent for
 read-heavy queries.
@@ -298,10 +301,8 @@ records/, not a wiki page of rows.
 5. The answer can take whatever form fits: prose, a comparison table, a diagram, a
    chart, a deck. If the answer is fundamentally about structure or sequence, draw
    it rather than describing it.
-6. If the answer is worth keeping, offer to file it as a new page. Don't pre-write it
-   into the reply. A comparison I asked for, an analysis, a connection I found —
-   these should compound in the wiki like ingested sources do, not evaporate into
-   chat history.
+6. Save important, reusable findings as part of the query. Follow the standing
+   findings rule even when no command was invoked. The main agent handles writes.
 
 ## /lint
 A health check. Report findings grouped by severity, propose fixes, and only apply
@@ -337,6 +338,9 @@ STRUCTURE:
       page that no longer exists.
   S4. Pages over ~400 lines — propose a split.
   S5. assets/ contains no markdown; wiki/ page folders contain no binaries.
+  S6. Report stale offer-only query wording or missing guidance on saving
+      findings outside commands. Respect local restrictions. Never auto-edit
+      project instructions during lint.
 
 GRAPH:
   G1. Orphans — pages with no inbound link from any other page. index.md and log.md
@@ -392,6 +396,22 @@ GAPS:
 
 
 # Default behavior outside slash commands
+
+<!-- second-brain:findings:start -->
+**Save new findings during the same turn.** Whenever a conversation, query or
+investigation uncovers important, reusable knowledge, save it without a separate
+request. Update the relevant wiki pages first. Create a page only when needed.
+Cite the evidence, distinguish inference from user statements, and record
+uncertainty or contradictions. Skip duplicates, speculation and transient details.
+Update `wiki/index.md` when the catalog changes. Append one `note` to `wiki/log.md`
+for saved findings, respecting local log conventions. No new finding means no
+extra write or log entry.
+
+Respect no-save requests, read-only roles, protected files, local save routes
+and approval rules. This does not expand a scoped job or bypass ingest or lint
+approval. Never edit `raw/` or `records/` for findings. Never send sensitive
+details to external services without permission.
+<!-- second-brain:findings:end -->
 
 - A substantive question is a /query. Read the index; don't answer from memory.
 - A pasted link or a path under raw/ is a suggestion to /ingest, not a cue to
@@ -487,7 +507,12 @@ file. Below, `<marketplace-path>` means that folder's absolute path.
 1. If this repo already has content in a different layout, do NOT migrate it
    silently. Report what's there and what would have to move, and ask me first.
 
-2. **Check that the shared plugin is wired up**, and fix it if not. Read
+2. **Check the plugin on each requested host.** Default to the current host
+   when none is specified. For Codex, confirm the second-brain skills are
+   available in this project. If missing, see the Codex install steps in the
+   plugin README. Skip the rest of step 2 for Codex-only setup.
+
+   **Claude Code only.** Read
    `.claude/settings.json` and confirm it has both keys:
 
    ```json
@@ -548,14 +573,23 @@ file. Below, `<marketplace-path>` means that folder's absolute path.
 3. Ask me about anything above that's genuinely underspecified for this domain —
    especially what this brain is FOR, since that shapes the index categories.
 
-4. Then write CLAUDE.md implementing everything in this document: the three layers,
+4. Write the requested project instructions. Use `CLAUDE.md` for Claude Code and
+   `AGENTS.md` for Codex. For both, use one host-neutral `CLAUDE.md` and a relative
+   `AGENTS.md` symlink to it where supported, otherwise write both files. Never
+   replace existing custom instructions or links. For existing brains follow
+   the upgrade section in the plugin README.
+
+   Copy the entire marked findings block above verbatim, including both HTML
+   comments, near the top of each instruction file. Include the separate
+   ambient rule for facts I state. Keep both rules active outside skills.
+   Include the three layers,
    the exact directory structure with the reasoning for why those folders and no
    others, the filing questions, frontmatter schema, source-page rules, link
    conventions, index and log formats, the operations **as provided by the
    `second-brain` plugin** (never as local skill files), ambient ingest, and the
    page-shape rules.
 
-   Write CLAUDE.md in the same layered style it prescribes — it is the page I will
+   Write the instructions in the same layered style they prescribe — this is the page I will
    reread most often, and a schema I can't skim is a schema that won't be followed.
 
 5. **Create the skeleton yourself** — don't make me do it by hand. If they don't
@@ -573,5 +607,5 @@ file. Below, `<marketplace-path>` means that folder's absolute path.
    Do not create any other directory (in particular not `records/`). `people/`, `sources/`, and `desk/` appear the
    first time a page actually belongs in one.
 
-Write CLAUDE.md for a reader who has never seen this document — it has to stand on
-its own, because it's the only thing you'll read on future runs.
+Write for a reader who has never seen this document. The project instructions
+must stand on their own on future runs.

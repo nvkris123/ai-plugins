@@ -1,6 +1,6 @@
 ---
 name: query
-description: Answer a question against the wiki. Read index.md to find relevant pages, read them, answer in layers with citations, and offer to file the answer back as a page so explorations compound. Invoke when the user types `/query <question>` or asks any substantive question about the wiki's contents.
+description: Answer substantive questions about a second-brain wiki with citations and save new, reusable findings in the wiki during the same turn. Use for /query or a question about the brain's contents.
 ---
 
 # /query
@@ -13,13 +13,13 @@ description: Answer a question against the wiki. Read index.md to find relevant 
 2. Read the relevant pages; follow wikilinks.
 3. Answer in layers: the direct answer first, then support, then caveats.
 4. Cite claims that need backing — not as decoration.
-5. Offer to file the answer as a page. Don't pre-write it into the reply.
+5. Save important new findings without a separate request. Skip writes when nothing new is worth keeping.
 
 ## Layout
 
 ```
 ./
-├── CLAUDE.md
+├── CLAUDE.md and/or AGENTS.md
 ├── raw/                        # immutable sources; never write here
 ├── records/                    # optional: tables code appends (records/tables.json); never edit by hand
 └── wiki/
@@ -52,7 +52,7 @@ wiki. No `![[transclusion]]`.
 
 If the brain has a `records/` folder, for a row or a number, read `records/tables.json` and then the table, and cite it as `per records/<table>.csv`; the meaning still comes from the wiki page.
 
-For questions touching 5+ pages, delegate the read pass to the **wiki-researcher** subagent to keep the main context clean.
+For questions touching 5+ pages, use **wiki-researcher** for the read pass when available and permitted. Otherwise read the pages yourself. The main agent handles any writes.
 
 **3. Answer in layers.**
 
@@ -68,12 +68,12 @@ Don't restage the derivation chain or list every page consulted. Lead with the a
 
 **6. Surface contradictions.** If two pages disagree, name both rather than silently picking a winner.
 
-**7. Offer to file it.** A comparison, an analysis, a connection found — these shouldn't evaporate into chat history. Ask before writing, then:
+**7. Save what you learned before finishing.** Does the evidence establish something new that will help with a future question or decision? Save it as part of this query without waiting for a separate request. A verified root cause or a new connection between sources qualifies. Skip recap, speculation, transient debugging details and duplicates. A lookup with no new insight changes nothing, including the log.
 
-- File it as a **root subject page** if it's about a thing or a question.
-- File it under **`desk/`** if it has actions or an expiry.
-- Set `derived: true` and `derived_from: [...]` if an agent could rebuild it from other pages; `derived_from:` may name `records/<table>.csv` as well as page slugs.
-- Update `wiki/index.md` and append a `query` entry to `wiki/log.md`.
+- Respect read-only and no-save requests, local save routes, protected files and approval requirements. Never edit `raw/` or `records/`. Never send sensitive information to an external service without permission. If a required save is blocked, say so.
+- Update the relevant pages with the finding, its evidence and limitations. Identify inferences, preserve conflicting evidence and attribute only the user's own statements to the conversation. Create a page only when needed, following the filing rules above.
+- For a page that can be rebuilt from other pages or tables, set `derived: true` and `derived_from: [...]` with the page slugs or `records/<table>.csv` paths.
+- Update `wiki/index.md` if the catalog changes. Append one `note` to `wiki/log.md` for the saved findings. Follow any brain-specific log convention and avoid double logging an automatic save.
 
 ## Chat answers are not wiki pages
 

@@ -18,7 +18,7 @@ description: Health-check the wiki — link integrity, structure, graph health, 
 
 ```
 ./
-├── CLAUDE.md
+├── CLAUDE.md and/or AGENTS.md
 ├── raw/                        # immutable sources; never write here
 ├── records/                    # optional: tables code appends (records/tables.json); never edit by hand
 └── wiki/
@@ -62,6 +62,7 @@ Replicate the Markdown server's resolution order: **exact path → walk up from 
 - **S3** Every page appears in `index.md` exactly once, and no index entry points at a page that no longer exists.
 - **S4** Pages over ~400 lines — propose a split.
 - **S5** `assets/` contains no markdown; page folders contain no binaries.
+- **S6** Check the brain's active project instructions for stale offer-only query wording or missing guidance on saving findings outside commands. Report drift and point to the README upgrade steps. Respect intentional local restrictions and leave the instructions untouched.
 
 ## Graph
 
@@ -107,7 +108,7 @@ Only when the brain has a `records/` folder; otherwise skip every T check. Findi
 
 ## Reporting
 
-Group by severity: **broken** (L1-L6, S1-S3, T1-T2) first, then **drift** (C1-C5, T3-T4), then **shape** (R1-R7), then **opportunities** (G2, T5, X1-X3). For each finding give the file, the problem in one line, and the proposed fix.
+Group by severity: **broken** (L1-L6, S1-S3, T1-T2) first, then **drift** (S6, C1-C5, T3-T4), then **shape** (R1-R7), then **opportunities** (G2, T5, X1-X3). For each finding give the file, the problem in one line, and the proposed fix.
 
 Apply nothing until the user approves. Then append:
 

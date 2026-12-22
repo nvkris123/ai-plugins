@@ -7,8 +7,8 @@
 - Ships four skills — `ingest`, `query`, `lint`, `move` — plus the `wiki-researcher` subagent.
 - Ships in the [`ai-plugins`](../../README.md) marketplace as `second-brain@ai-plugins`; `skills/` and `agents/` sit at the plugin root.
 - One `skills/` directory serves **both** Claude Code and Codex, via parallel manifests. No mirroring.
-- Brain repos enable it per project, so the skills never leak into unrelated code repos.
-- [`second-brain-setup-instructions.md`](second-brain-setup-instructions.md) is the prompt that generates a brain's `CLAUDE.md` from scratch. It also checks the plugin is wired up and refuses to create local skill copies.
+- Queries save important new findings with evidence. Project instructions extend that behavior to ordinary conversations and investigations. Existing brains need a [one-time upgrade](#upgrade-existing-brains).
+- [`second-brain-setup-instructions.md`](second-brain-setup-instructions.md) generates `CLAUDE.md` for Claude Code, `AGENTS.md` for Codex, or both.
 - To spin up a brain from nothing, see [Start a new second brain](#start-a-new-second-brain).
 
 ## Layout
@@ -20,7 +20,8 @@ skills/{ingest,query,lint,move}/SKILL.md
 skills/move/move-page.py          # relocates a page and rewrites inbound wikilinks
 agents/wiki-researcher.md
 commands/{ingest,query,lint,move}.md
-second-brain-setup-instructions.md  # the prompt that writes a new brain's CLAUDE.md
+second-brain-setup-instructions.md  # project instructions for new brains
+scripts/upgrade_findings.py         # migrate existing project instructions
 ```
 
 ## Start a new second brain
@@ -42,6 +43,15 @@ and git is what makes that recoverable.
 
 ### 2. Install the plugin
 
+**Codex**. [Register the marketplace](../../README.md#codex) once on the machine
+that runs Codex. Then install Second Brain from `/plugins` or run the command below.
+
+```bash
+codex plugin add second-brain@ai-plugins
+```
+
+**Claude Code**. Use project scope in each brain.
+
 From inside the new brain, point it at the marketplace:
 
 ```bash
@@ -56,7 +66,7 @@ claude plugin install second-brain@ai-plugins --scope project
 
 If you edit the plugin itself, add your local clone instead —
 `claude plugin marketplace add path-to-repo/ai-plugins --scope project` — so edits
-are live (see [Editing](#editing)). The marketplace is named `ai-plugins` either
+can be tested locally (see [Editing](#editing)). The marketplace is named `ai-plugins` either
 way, and a machine has one registration per name, so this switches every project
 on the machine to the local clone.
 
@@ -72,23 +82,24 @@ disabled anywhere else:
 claude plugin list
 ```
 
-### 3. Generate `CLAUDE.md`
+### 3. Generate project instructions
 
-Start Claude **inside the new brain folder** and give it:
+Start Claude Code or Codex **inside the new brain folder** and give it:
 
 > Read `path-to-repo/ai-plugins/plugins/second-brain/second-brain-setup-instructions.md`
-> and follow the "Your task" section at the end for this repo.
+> and follow the "Your task" section at the end for this repo. Set it up for both Claude Code and Codex.
 
 It will ask what the brain is *for* before writing anything. That question is
 deliberate: the answer shapes the `index.md` groupings, which is the one thing that
 can't be templated. Have an answer ready — roughly, what subjects this brain covers,
 which people and organizations recur, and what you'll want to ask it later.
 
-It writes `CLAUDE.md`, then builds `raw/` and `wiki/` with `index.md` and `log.md`.
+Name just one host if that's all you use. Setup writes the project instructions,
+then builds `raw/` and `wiki/` with `index.md` and `log.md`. Start a fresh session.
 
 ### 4. Feed it
 
-Put documents in `raw/` — articles, transcripts, PDFs, statements, notes — then:
+Put documents in `raw/` and use `$second-brain:ingest` in Codex or the following in Claude Code.
 
 ```
 /second-brain:ingest raw/<filename>
@@ -122,10 +133,67 @@ CONTENT_DIR=~/Documents/brains npm start   # then open http://localhost:3000
 Or set `contentDir` in `~/.config/markdown-server/config.json`. Any Markdown viewer
 works for reading; only this one renders wikilinks as links.
 
-## Add it to an existing brain
+## Upgrade existing brains
 
-Step 2 only. The brain keeps its existing `CLAUDE.md`; the plugin replaces
-whatever per-repo copies of the skills it had.
+Version 1.2.0 changes the shared query skill. Each brain also needs a standing
+rule for discoveries made outside a skill. Updating a plugin leaves existing
+project files alone. Keep the brain's own filing, privacy and approval rules.
+
+### Refresh each installed host
+
+Once the new version is available in your marketplace, run the applicable
+commands. For a local marketplace, update its checkout and skip the marketplace
+refresh command. For a new install use step 2 instead.
+
+```bash
+# Codex, once per machine
+codex plugin marketplace upgrade ai-plugins
+codex plugin add second-brain@ai-plugins
+
+# Claude Code, from each project-scoped brain
+claude plugin marketplace update ai-plugins
+claude plugin update second-brain@ai-plugins --scope project
+```
+
+### Update each brain once
+
+From this marketplace checkout, use Python 3.8+ to preview the diff, apply
+it after review and verify. Pass one or more brain roots. Use `--both` only
+if a missing host file should become a relative symlink to the existing file.
+Omit it on all three commands to update only the files already present.
+
+```bash
+upgrade=plugins/second-brain/scripts/upgrade_findings.py
+python3 "$upgrade" --both /path/to/brain
+python3 "$upgrade" --both --apply /path/to/brain
+python3 "$upgrade" --both --check /path/to/brain
+```
+
+The tool updates recognized old wording and inserts the marked findings block
+from the setup instructions near the top. It preserves existing links between
+the two files and handles separate files individually. It never edits wiki
+content, installs plugins, commits or pushes. Review the diff for local
+exceptions and sync the instruction changes through the brain's usual workflow.
+
+`--check` exits 0 for matching instructions, 1 for pending changes and 2 for
+a review issue. It checks known patterns only. For custom rules, reconcile
+the query wording by hand and copy the marked block from the setup instructions
+in place of any equivalent custom paragraph. Keep intentional restrictions.
+Check for local skill copies that shadow the plugin. A later `/lint` also
+flags outdated guidance. For long files check Codex's
+[`project_doc_max_bytes` limit](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
+so local safeguards remain in context.
+
+### Verify in fresh sessions
+
+In a disposable brain on each host, ask a question whose answer requires
+connecting two existing sources. Check that the new conclusion appears with
+citations on the relevant page and once in the log. Repeat the question and
+confirm there is no extra diff. Try an ordinary conversation without a command,
+then a read-only request. The latter should leave all files unchanged.
+On Codex CLI builds with `codex debug prompt-input`, check the rendered prompt
+locally for “Save new findings during the same turn” and `second-brain:query`.
+The prompt can include private project information.
 
 ## Optional: a `records/` layer
 
@@ -139,12 +207,12 @@ A brain with a feed (a source that keeps arriving, such as bills or orders) can 
 
 ## Editing
 
-- **Local clone registered** (`directory` source): the install location **is** the working copy. Edit a `SKILL.md` and the next session picks it up — no reinstall, no cache to bust.
-- **GitHub registered**: Claude Code runs a cached copy. Push your change, then run `claude plugin marketplace update ai-plugins` (or wait for auto-update).
+Check the installed version and restart the host after [refreshing the plugin](#refresh-each-installed-host).
+Run `python3 -m unittest discover -s tests/second-brain -v` from the marketplace root.
 
 ## What lives here versus in a brain
 
-| Here | In the brain's `CLAUDE.md` |
+| Here | In the brain's `CLAUDE.md` or `AGENTS.md` |
 |---|---|
 | How to ingest, query, and lint | What the brain is *about* |
 | Layout rules, link conventions, page shape | Domain rules, index groupings, sensitivity policy |

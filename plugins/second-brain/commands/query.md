@@ -1,5 +1,5 @@
 ---
-description: Answer a question against the wiki — read index.md, read the relevant pages, answer in layers with citations.
+description: Answer a wiki question with citations and save important new findings.
 argument-hint: <question>
 ---
 

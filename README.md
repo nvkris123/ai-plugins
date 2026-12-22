@@ -136,8 +136,9 @@ claude plugin marketplace add https://github.com/nvkris123/ai-plugins.git --scop
 claude plugin install second-brain@ai-plugins --scope project
 ```
 
-Then follow [plugins/second-brain/README.md](plugins/second-brain/README.md) to
-generate the brain's `CLAUDE.md` and start ingesting.
+Follow the [Second Brain setup](plugins/second-brain/README.md) for Claude Code
+or Codex. [Upgrade existing brains](plugins/second-brain/README.md#upgrade-existing-brains)
+to save reusable findings in ordinary conversations as well as queries.
 
 ### SDLC
 
