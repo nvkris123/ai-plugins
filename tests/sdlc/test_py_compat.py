@@ -90,7 +90,7 @@ class ReaderTest(unittest.TestCase):
 class MatchesTomllibTest(unittest.TestCase):
     def test_every_toml_file_in_the_repo_reads_the_same(self):
         files = sorted(p for p in PLUGINS_DIR.rglob("*.toml") if "__pycache__" not in p.parts)
-        self.assertGreaterEqual(len(files), 9)  # the config, five Codex roles and three CXO roles
+        self.assertGreaterEqual(len(files), 8)  # the config, five Codex roles and two CXO roles
         for path in files:
             with self.subTest(path.relative_to(PLUGINS_DIR).as_posix()):
                 self.assertEqual(compat.loads(path.read_text()), tomllib.loads(path.read_text()))

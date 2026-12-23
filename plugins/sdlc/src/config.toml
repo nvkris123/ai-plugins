@@ -3,8 +3,10 @@
 # Hand-written files speak of "strong" and "balanced" tiers only; a test enforces that.
 
 # The orchestrating (main) session. Uses the tier's model on each host.
+#   claude_tier       optional; overrides tier for Claude Code
 [main_session]
 tier = "balanced"
+claude_tier = "strong"
 effort = "high"
 
 # Per tier and per host, the model to use.
@@ -52,7 +54,7 @@ codex_tier = "design"
 steps = "2, 3"
 tier = "strong"
 effort = "high"
-cxo_host = "claude"
+cxo_host = "codex"
 antigravity_tools = ["read_file", "run_command", "manage_task"]
 
 [agents.implementer]
@@ -60,7 +62,7 @@ steps = "4, 6"
 tier = "balanced"
 effort = "high"
 codex_tier = "strong"
-cxo_host = "codex"
+cxo_host = "claude"
 antigravity_tools = ["read_file", "write_file", "edit_file", "run_command", "manage_task"]
 
 [agents.code-reviewer]
@@ -73,8 +75,6 @@ antigravity_tools = ["read_file", "run_command", "manage_task"]
 [agents.sdlc-tester]
 steps = "7"
 tier = "balanced"
-effort = "medium"
-codex_tier = "strong"
-codex_effort = "high"
-cxo_host = "codex"
+effort = "high"
+cxo_host = "claude"
 antigravity_tools = ["read_file", "write_file", "edit_file", "run_command", "manage_task"]

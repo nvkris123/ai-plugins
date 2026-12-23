@@ -15,12 +15,12 @@ role_script = load_script(CXO_SKILL / "scripts" / "codex-role.py", "codex_role_u
 class CodexRoleTest(unittest.TestCase):
     def test_bundled_roles_are_the_default(self):
         self.assertEqual(role_script.DEFAULT_ROLES_DIR.resolve(), (CXO_SKILL / "roles").resolve())
-        role = role_script.load_role(role_script.DEFAULT_ROLES_DIR, "implementer")
-        self.assertEqual((role.name, role.effort), ("implementer", "high"))
+        role = role_script.load_role(role_script.DEFAULT_ROLES_DIR, "sdlc-designer")
+        self.assertEqual((role.name, role.effort), ("sdlc-designer", "high"))
         self.assertTrue(role.model and role.instructions)
 
     def test_effort_override_reaches_the_command(self):
-        role = role_script.load_role(role_script.DEFAULT_ROLES_DIR, "sdlc-tester", "xhigh")
+        role = role_script.load_role(role_script.DEFAULT_ROLES_DIR, "design-reviewer", "xhigh")
         command = role_script.build_command(role, role_script.Sandbox.WORKSPACE_WRITE, [], None)
         self.assertIn('model_reasoning_effort="xhigh"', command)
 
@@ -29,12 +29,12 @@ class CodexRoleTest(unittest.TestCase):
             self.assertIs(role_script.sandbox_for(name), role_script.Sandbox.READ_ONLY)
         for name in ("sdlc-designer", "implementer", "sdlc-tester"):
             self.assertIs(role_script.sandbox_for(name), role_script.Sandbox.WORKSPACE_WRITE)
-        role = role_script.load_role(role_script.DEFAULT_ROLES_DIR, "implementer")
+        role = role_script.load_role(role_script.DEFAULT_ROLES_DIR, "sdlc-designer")
         command = role_script.build_command(role, role_script.Sandbox.READ_ONLY, [], None)
         self.assertIn('sandbox_mode="read-only"', command)
 
     def test_resume_puts_the_thread_id_after_exec(self):
-        role = role_script.load_role(role_script.DEFAULT_ROLES_DIR, "implementer")
+        role = role_script.load_role(role_script.DEFAULT_ROLES_DIR, "sdlc-designer")
         command = role_script.build_command(role, role_script.Sandbox.WORKSPACE_WRITE, ["/w"], "thread-1")
         self.assertEqual(command[:4], ["codex", "exec", "resume", "thread-1"])
         self.assertIn('sandbox_workspace_write.writable_roots=["/w"]', command)

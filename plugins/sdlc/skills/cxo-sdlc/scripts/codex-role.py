@@ -10,7 +10,7 @@ Each run writes into --out-dir:
 
     codex-role.py sdlc-designer --cd REPO --out-dir D --prompt-file brief.md [--add-dir DIR]
     codex-role.py sdlc-designer --cd REPO --out-dir D --prompt-file review.md --resume
-    codex-role.py sdlc-tester --cd REPO --out-dir D --prompt-file brief.md --effort xhigh  # overrides the role
+    codex-role.py design-reviewer --cd REPO --out-dir D --prompt-file brief.md --effort xhigh  # overrides the role
 """
 from __future__ import annotations
 

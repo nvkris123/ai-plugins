@@ -19,7 +19,7 @@
     },
     {
       "name": "sdlc",
-      "description": "Multi-agent SDLC for one task: design, design review, implement, code review, test, commit and deploy, with separate subagents. Claude Code, Codex and Antigravity; Claude Code also gets CXO-SDLC, with Codex in the build seats.",
+      "description": "Multi-agent SDLC for one task: design, design review, implement, code review, test, commit and deploy, with separate subagents. Claude Code, Codex and Antigravity; Claude Code also gets CXO-SDLC, with Codex in the design seats.",
       "category": "Development",
       "source": "./plugins/sdlc"
     }

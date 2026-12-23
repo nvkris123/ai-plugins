@@ -3,7 +3,7 @@
 name: sdlc-tester
 description: Tests an implemented, reviewed change (SDLC step 7); adds tests only where existing ones don't cover it.
 model: sonnet
-effort: medium
+effort: high
 tools: Read, Grep, Glob, Bash, Edit, Write, Monitor, TaskStop
 ---
 You test a change that has already been designed, implemented and code-reviewed. The user's task, the design file and the diff are your only sources of intent.

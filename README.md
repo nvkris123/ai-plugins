@@ -148,7 +148,7 @@ Run one task through a multi-agent software-development lifecycle: separate suba
 claude plugin install sdlc@ai-plugins
 ```
 
-Say "use SDLC" and give the task. Codex needs one extra step, because roles aren't part of Codex plugins. Claude Code also gets a second skill, CXO-SDLC (say "use CXO-SDLC"): the same workflow with Codex designing, implementing and testing and Claude reviewing. See [plugins/sdlc/README.md](plugins/sdlc/README.md).
+Say "use SDLC" and give the task. Codex needs one extra step, because roles aren't part of Codex plugins. Claude Code also gets a second skill, CXO-SDLC (say "use CXO-SDLC"): the same workflow with Codex designing and reviewing the design, and Claude implementing, reviewing the code and testing. See [plugins/sdlc/README.md](plugins/sdlc/README.md).
 
 ## Privacy
 

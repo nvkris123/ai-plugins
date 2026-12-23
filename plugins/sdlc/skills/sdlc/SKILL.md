@@ -8,7 +8,7 @@ argument-hint: <task description>
 
 You orchestrate from the main session, because subagents can't spawn subagents. Run the steps in order and wait for each agent to finish before starting the next. The task is the user's request (`$ARGUMENTS` in Claude Code).
 
-The orchestrator relays and gates; it doesn't judge design or code on its own. Run the main session on the balanced tier at the effort in the table. Judgment calls go back to the reviewers (steps 3 and 8). Reviewers label each finding required or optional; follow those labels rather than ruling on findings yourself, and if a finding has no label, ask the reviewer that raised it.
+The orchestrator relays and gates; it doesn't judge design or code on its own. Run the main session on the model and effort given under Agents. Judgment calls go back to the reviewers (steps 3 and 8). Reviewers label each finding required or optional; follow those labels rather than ruling on findings yourself, and if a finding has no label, ask the reviewer that raised it.
 
 ## Agents
 
@@ -18,7 +18,7 @@ Antigravity models by tier:
 - **strong:** Antigravity `pro` (Argon).
 - **balanced:** Antigravity `inherit` (Gemini 4 Hydrogen or Claude Sonnet 5.5; `inherit` runs on the main session's model and effort).
 
-**Main session:** balanced tier (Claude Code `sonnet`, Codex `gpt-6.1-terra`), high effort.
+**Main session:** Claude Code `opus`, Codex `gpt-6.1-terra`, Antigravity balanced tier; high effort.
 
 | Steps | Agent | Claude Code (subagent_type, model, effort) | Codex (model, effort) | Antigravity (Model) |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@ Antigravity models by tier:
 | 2, 3 | `design-reviewer` | `sdlc:design-reviewer`, `opus`, high | `gpt-6.3-astra`, high | `pro` |
 | 4, 6 | `implementer` | `sdlc:implementer`, `sonnet`, high | `gpt-6.2-sol`, high | `inherit` |
 | 5, 8 | `code-reviewer` | `sdlc:code-reviewer`, `opus`, high | `gpt-6.2-sol`, high | `pro` |
-| 7 | `sdlc-tester` | `sdlc:sdlc-tester`, `sonnet`, medium | `gpt-6.2-sol`, high | `inherit` |
+| 7 | `sdlc-tester` | `sdlc:sdlc-tester`, `sonnet`, high | `gpt-6.1-terra`, high | `inherit` |
 <!-- END GENERATED: agents -->
 
 - **Claude Code:** launch with `Agent` using the table's `subagent_type` (the `sdlc:` prefix is required; the steps below use bare names), `model`, `effort`, and `run_in_background: false`. Send feedback with `SendMessage` to the agent's id; if it's deferred, load it with ToolSearch `select:SendMessage`.

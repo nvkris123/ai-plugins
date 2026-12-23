@@ -107,6 +107,7 @@ class AgentConfig:
 @dataclass(frozen=True)
 class BuildConfig:
     main_tier: Tier
+    main_claude_tier: Tier
     main_effort: Effort
     tiers: Mapping[Tier, TierModels]
     agents: tuple[AgentConfig, ...]
@@ -218,8 +219,11 @@ def load_config(path: Path) -> BuildConfig:
     agents = _table(data, "agents", "agents", path)
     if not agents:
         raise ValueError(f"{path}: [agents] has no agents")
+    main_tier = _member(Tier, main, "tier", "main_session", path)
     return BuildConfig(
-        main_tier=_member(Tier, main, "tier", "main_session", path),
+        main_tier=main_tier,
+        main_claude_tier=(_member(Tier, main, "claude_tier", "main_session", path)
+                          if "claude_tier" in main else main_tier),
         main_effort=_member(Effort, main, "effort", "main_session", path),
         tiers=_load_tiers(data, path),
         agents=tuple(_load_agent(name, _table(agents, name, f"agents.{name}", path), path)
@@ -314,13 +318,14 @@ def _tier_line(tier: Tier, models: TierModels) -> str:
 
 
 def render_sdlc_block(cfg: BuildConfig) -> str:
-    main = cfg.tiers[cfg.main_tier]
+    main_claude = cfg.tiers[cfg.main_claude_tier].claude
+    main_codex = cfg.tiers[cfg.main_tier].codex
     lines = [
         "Antigravity models by tier:",
         *(_tier_line(tier, cfg.tiers[tier]) for tier in Tier),
         "",
-        f"**Main session:** {cfg.main_tier.value} tier (Claude Code `{main.claude}`, Codex `{main.codex}`), "
-        f"{cfg.main_effort} effort.",
+        f"**Main session:** Claude Code `{main_claude}`, Codex `{main_codex}`, "
+        f"Antigravity {cfg.main_tier.value} tier; {cfg.main_effort} effort.",
         "",
         "| Steps | Agent | Claude Code (subagent_type, model, effort) | Codex (model, effort) | Antigravity (Model) |",
         "|---|---|---|---|---|",

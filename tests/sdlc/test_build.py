@@ -120,21 +120,26 @@ class GeneratedFilesTest(unittest.TestCase):
         for name in AGENT_NAMES:
             self.assertIn(f"`sdlc:{name}`", skill)
 
-    def test_implementer_and_tester_use_strong_codex_with_high_effort(self):
+    def test_implementer_and_tester_tiers_and_high_effort(self):
         cfg = build.load_config(SDLC_ROOT / "src" / "config.toml")
-        for name, claude_effort in (("implementer", "high"), ("sdlc-tester", "medium")):
-            for roles_dir in (SDLC_ROOT / "codex" / "agents", CXO_SKILL / "roles"):
-                with self.subTest(agent=name, roles_dir=roles_dir):
-                    role = build.tomllib.loads((roles_dir / f"{name}.toml").read_text())
-                    self.assertEqual(role["model"], cfg.tiers[build.Tier.STRONG].codex)
-                    self.assertEqual(role["model_reasoning_effort"], "high")
+        for name, codex_tier in (("implementer", build.Tier.STRONG), ("sdlc-tester", build.Tier.BALANCED)):
+            with self.subTest(agent=name):
+                role = build.tomllib.loads((SDLC_ROOT / "codex" / "agents" / f"{name}.toml").read_text())
+                self.assertEqual(role["model"], cfg.tiers[codex_tier].codex)
+                self.assertEqual(role["model_reasoning_effort"], "high")
             claude = (SDLC_ROOT / "agents" / f"{name}.md").read_text().split("---", 2)[1]
             self.assertIn(f"model: {cfg.tiers[build.Tier.BALANCED].claude}", claude.splitlines())
-            self.assertIn(f"effort: {claude_effort}", claude.splitlines())
+            self.assertIn("effort: high", claude.splitlines())
 
     def test_cxo_roles_exist_only_for_codex_seats(self):
         roles = {p.stem for p in (CXO_SKILL / "roles").glob("*.toml")}
-        self.assertEqual(roles, {"sdlc-designer", "implementer", "sdlc-tester"})
+        self.assertEqual(roles, {"sdlc-designer", "design-reviewer"})
+
+    def test_main_session_claude_tier_overrides_only_claude(self):
+        cfg = build.load_config(SDLC_ROOT / "src" / "config.toml")
+        skill = (SDLC_ROOT / "skills" / "sdlc" / "SKILL.md").read_text()
+        self.assertIn(f"**Main session:** Claude Code `{cfg.tiers[build.Tier.STRONG].claude}`, "
+                      f"Codex `{cfg.tiers[build.Tier.BALANCED].codex}`", skill)
 
     def test_agent_sources_keep_their_report_rules(self):
         implementer = (SDLC_ROOT / "src" / "agents" / "implementer.md").read_text()
@@ -191,12 +196,14 @@ class ModelBumpTest(unittest.TestCase):
             for folder in (plugins / "sdlc" / "codex", plugins / "sdlc" / "skills" / "cxo-sdlc"):
                 roles = folder / ("agents" if folder.name == "codex" else "roles")
                 for role in roles.glob("*.toml"):
-                    expected = "ZZDESIGN" if role.stem in {"sdlc-designer", "design-reviewer"} else "ZZCODEX"
+                    expected = {"sdlc-designer": "ZZDESIGN", "design-reviewer": "ZZDESIGN",
+                                "sdlc-tester": cfg.tiers[build.Tier.BALANCED].codex}.get(role.stem, "ZZCODEX")
                     self.assertEqual(build.tomllib.loads(role.read_text())["model"], expected, role)
             for block_file in (plugins / "sdlc" / "skills" / "sdlc" / "SKILL.md",
                                plugins / "sdlc" / "skills" / "cxo-sdlc" / "SKILL.md"):
-                self.assertIn("ZZCODEX", block_file.read_text())
+                self.assertIn("ZZCLAUDE", block_file.read_text())
                 self.assertIn("ZZDESIGN", block_file.read_text())
+            self.assertIn("ZZCODEX", (plugins / "sdlc" / "skills" / "sdlc" / "SKILL.md").read_text())
             self.assertIn("ZZLABEL", (plugins / "sdlc" / "skills" / "sdlc" / "SKILL.md").read_text())
             for path in plugins.rglob("*"):
                 if not path.is_file():
@@ -230,7 +237,7 @@ class ConfigErrorsTest(unittest.TestCase):
         self.assertEqual(self.snapshot(), before)
 
     def test_unknown_tier_names_the_key(self):
-        text = self.config.read_text().replace('tier = "strong"', 'tier = "bogus"', 1)
+        text = self.config.read_text().replace('\ntier = "strong"', '\ntier = "bogus"', 1)
         self.config.write_text(text)
         self.assert_build_fails_and_writes_nothing("agents.sdlc-designer")
         with self.assertRaisesRegex(ValueError, "tier = 'bogus'"):
@@ -238,7 +245,7 @@ class ConfigErrorsTest(unittest.TestCase):
 
     def test_unknown_effort_and_host(self):
         base = self.config.read_text()
-        self.config.write_text(base.replace('effort = "medium"', 'effort = "mellow"', 1))
+        self.config.write_text(base.replace('effort = "high"', 'effort = "mellow"', 1))
         with self.assertRaisesRegex(ValueError, "effort"):
             build.load_config(self.config)
         self.config.write_text(base.replace('cxo_host = "codex"', 'cxo_host = "moon"', 1))
