@@ -27,7 +27,7 @@ antigravity = "pro"
 antigravity_label = "Argon"
 
 [tiers.balanced]
-claude = "sonnet"
+claude = "opus"
 codex = "gpt-6.1-terra"
 antigravity = "inherit"
 antigravity_label = "Gemini 4 Hydrogen or Claude Sonnet 5.5"
