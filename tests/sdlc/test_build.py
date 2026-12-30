@@ -138,8 +138,9 @@ class GeneratedFilesTest(unittest.TestCase):
     def test_main_session_claude_tier_overrides_only_claude(self):
         cfg = build.load_config(SDLC_ROOT / "src" / "config.toml")
         skill = (SDLC_ROOT / "skills" / "sdlc" / "SKILL.md").read_text()
-        self.assertIn(f"**Main session:** Claude Code `{cfg.tiers[build.Tier.STRONG].claude}`, "
-                      f"Codex `{cfg.tiers[build.Tier.BALANCED].codex}`", skill)
+        self.assertIn(f"**Main session:** Claude Code `{cfg.tiers[cfg.main_claude_tier].claude}`, "
+                      f"{cfg.main_claude_effort} effort; "
+                      f"Codex `{cfg.tiers[build.Tier.BALANCED].codex}`, {cfg.main_effort} effort", skill)
 
     def test_agent_sources_keep_their_report_rules(self):
         implementer = (SDLC_ROOT / "src" / "agents" / "implementer.md").read_text()

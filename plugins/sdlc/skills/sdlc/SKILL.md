@@ -18,7 +18,7 @@ Antigravity models by tier:
 - **strong:** Antigravity `pro` (Argon).
 - **balanced:** Antigravity `inherit` (Gemini 4 Hydrogen or Claude Sonnet 5.5; `inherit` runs on the main session's model and effort).
 
-**Main session:** Claude Code `opus`, Codex `gpt-6.1-terra`, Antigravity balanced tier; high effort.
+**Main session:** Claude Code `fable`, medium effort; Codex `gpt-6.1-terra`, high effort; Antigravity balanced tier, high effort.
 
 | Steps | Agent | Claude Code (subagent_type, model, effort) | Codex (model, effort) | Antigravity (Model) |
 |---|---|---|---|---|
