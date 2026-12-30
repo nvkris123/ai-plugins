@@ -32,7 +32,7 @@ Keep one run directory per task, `<scratchpad>/cxo-sdlc/<task-slug>/`, with one 
    ```bash
    python3 "${CLAUDE_SKILL_DIR}/scripts/codex-role.py" <role> --cd <repo> --out-dir <run>/<role> --prompt-file <file> [--add-dir <dir>] [--resume]
    ```
-   - `--resume` sends the file to the same Codex session (step 3). Without it a new session starts and replaces the saved `thread_id`, so use it only for the agent's first brief.
+   - `--resume` sends the file to the same Codex session (step 3, or a later return to design). Without it a new session starts and replaces the saved `thread_id`, so use it only for the agent's first brief.
    - Give `--add-dir` for each directory outside the repo the agent must write to, such as the design file's directory when it lives in the scratchpad. Pass it again on every resume.
 3. Wait for the completion notification; don't poll. The output's first line names the model, sandbox, thread and exit code, and the rest is the agent's report. Use the report as you would a Claude agent's.
 

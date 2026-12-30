@@ -1,6 +1,7 @@
 """The build: generated files, model bumps, tier names, installs."""
 from __future__ import annotations
 
+import dataclasses
 import io
 import re
 import tempfile
@@ -22,6 +23,7 @@ OLD_MARKER_LINE = "# Generated from implementer/claude-implementer.md by build-c
 IMPLEMENTER_PHRASES = ("each changed file", "pass/fail counts", "key error line",
                        "departures from the spec", "Don't paste full logs")
 TESTER_PHRASES = ("which option (1, 2 or 3)", "pass/fail counts", "key error line")
+SMALL_CONTEXT_PHRASES = ("Keep tool output small", "Batch independent lookups into one turn")
 STANDARDS_USERS = frozenset(AGENT_NAMES)
 
 
@@ -137,10 +139,9 @@ class GeneratedFilesTest(unittest.TestCase):
 
     def test_main_session_claude_tier_overrides_only_claude(self):
         cfg = build.load_config(SDLC_ROOT / "src" / "config.toml")
-        skill = (SDLC_ROOT / "skills" / "sdlc" / "SKILL.md").read_text()
-        self.assertIn(f"**Main session:** Claude Code `{cfg.tiers[cfg.main_claude_tier].claude}`, "
-                      f"{cfg.main_claude_effort} effort; "
-                      f"Codex `{cfg.tiers[build.Tier.BALANCED].codex}`, {cfg.main_effort} effort", skill)
+        block = build.render_sdlc_block(dataclasses.replace(cfg, main_claude_tier=build.Tier.STRONG))
+        self.assertIn(f"**Main session:** Claude Code `{cfg.tiers[build.Tier.STRONG].claude}`, "
+                      f"Codex `{cfg.tiers[cfg.main_tier].codex}`", block)
 
     def test_agent_sources_keep_their_report_rules(self):
         implementer = (SDLC_ROOT / "src" / "agents" / "implementer.md").read_text()
@@ -149,6 +150,12 @@ class GeneratedFilesTest(unittest.TestCase):
             self.assertIn(phrase, implementer)
         for phrase in TESTER_PHRASES:
             self.assertIn(phrase, tester)
+
+    def test_every_agent_source_keeps_its_context_small(self):
+        for name in AGENT_NAMES:
+            source = (SDLC_ROOT / "src" / "agents" / f"{name}.md").read_text()
+            for phrase in SMALL_CONTEXT_PHRASES:
+                self.assertIn(phrase, source, name)
 
 
 class StandardsTest(unittest.TestCase):

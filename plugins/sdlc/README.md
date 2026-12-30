@@ -6,6 +6,7 @@
 
 - The skill `sdlc` is the orchestrator. It relays between agents and gates each step; it doesn't judge design or code itself.
 - The same designer and reviewer iterate until they agree on the current document. Required findings block implementation. Optional suggestions remain follow-ups. A design-only request stops after that agreement.
+- A later step can go back: the agent that did the work may dispute a finding, and a design that proves wrong during implementation, code review or testing returns to the same designer and reviewer. The code reviewer checks every fix and the tester's tests before the commit.
 - Five agents do the work: `sdlc-designer`, `design-reviewer`, `implementer`, `code-reviewer`, `sdlc-tester`. Reviewers are read-only.
 - Invoke it by saying "use SDLC" (for example "use SDLC and execute the task"), or by calling the skill directly. It is never used for an ordinary build request.
 - Every model and effort choice lives in [`src/config.toml`](src/config.toml), including the **design** tier used by the two Codex design roles. Other roles retain their own tier and effort settings.
@@ -107,5 +108,6 @@ Each session directory is one under `~/.claude/projects/<project>/`. The script 
 
 - `implementer` and `sdlc-tester` have an explicit `tools:` list. A subagent with no list inherits every tool in the session, which adds a large fixed cost to every turn. If an agent needs another tool, add it to the list in `src/agents/<agent>.md`.
 - A design file is written outside the repo unless the repo keeps design notes; the skill picks the path in step 0.
+- Most of a run's cost is agents re-reading their own context on every turn. The agent texts keep tool output small, and a large design is split into steps that each get a fresh implementer. Starting each task in a fresh main session helps for the same reason.
 
 License: [PolyForm Noncommercial 1.0.0](../../LICENSE).
